@@ -34472,32 +34472,32 @@ function Ad() {
   ];
 }
 var jd = [
-    { id: `first_strap`, title: `First Strap`, desc: `Purchase your first firearm off the Black Market`, rewardCash: 150, rewardRep: 25, goal: 1 },
-    { id: `trap_star`, title: `Trap Star`, desc: `Flip 5 street packs on the corner`, rewardCash: 250, rewardRep: 40, goal: 5 },
-    { id: `ceelo_shark`, title: `Cee-Lo Shark`, desc: `Win 3 street Cee-Lo dice games`, rewardCash: 220, rewardRep: 35, goal: 3 },
-    { id: `block_painter`, title: `Block Painter`, desc: `Spray 4 gang graffiti tags across Atlanta`, rewardCash: 200, rewardRep: 45, goal: 4 },
-    { id: `hoops_sniper`, title: `Park Sniper`, desc: `Sink 5 streetball shots at the park hoops`, rewardCash: 180, rewardRep: 30, goal: 5 },
-    { id: `speed_demon`, title: `I-285 Speed Demon`, desc: `Reach 95+ MPH in a vehicle using NOS boost`, rewardCash: 240, rewardRep: 35, goal: 1 },
-    { id: `clean_money`, title: `Clean Money`, desc: `Launder $500 of dirty street cash`, rewardCash: 300, rewardRep: 50, goal: 500 },
-    { id: `territory_boss`, title: `Territory Boss`, desc: `Control 4 or more Atlanta neighborhoods at once`, rewardCash: 450, rewardRep: 80, goal: 4 },
-    { id: `headhunter`, title: `Headhunter`, desc: `Land 10 precision headshots in combat`, rewardCash: 320, rewardRep: 60, goal: 10 },
-    { id: `untouchable`, title: `Untouchable`, desc: `Reach a 5-kill streak in a single life`, rewardCash: 400, rewardRep: 75, goal: 5 },
-    { id: `iced_out`, title: `Iced Out Drip`, desc: `Own at least 3 outfits, chains, or hats in Wardrobe`, rewardCash: 260, rewardRep: 40, goal: 3 },
-    { id: `real_estate`, title: `ATL Mogul`, desc: `Purchase 2 Atlanta businesses or properties`, rewardCash: 500, rewardRep: 90, goal: 2 },
-    { id: `master_gunsmith`, title: `Master Gunsmith`, desc: `Install 3 Black Market weapon mods`, rewardCash: 350, rewardRep: 55, goal: 3 },
-    { id: `bounty_hunter`, title: `Bounty Collector`, desc: `Eliminate 2 Most Wanted rival lieutenants`, rewardCash: 420, rewardRep: 75, goal: 2 },
-    { id: `drift_king`, title: `Drift King`, desc: `Earn $150 in total street drift bonuses`, rewardCash: 280, rewardRep: 45, goal: 150 },
-    { id: `six_figure`, title: `Heavy Motion`, desc: `Hold $3,000+ in combined Cash & Bank funds`, rewardCash: 500, rewardRep: 100, goal: 3e3 },
+    { id: `first_strap`, title: `First Strap`, desc: `Purchase your first firearm off the Black Market`, rewardCash: 90, rewardRep: 25, goal: 1 },
+    { id: `trap_star`, title: `Trap Star`, desc: `Flip 5 street packs on the corner`, rewardCash: 150, rewardRep: 40, goal: 5 },
+    { id: `ceelo_shark`, title: `Cee-Lo Shark`, desc: `Win 3 street Cee-Lo dice games`, rewardCash: 130, rewardRep: 35, goal: 3 },
+    { id: `block_painter`, title: `Block Painter`, desc: `Spray 4 gang graffiti tags across Atlanta`, rewardCash: 120, rewardRep: 45, goal: 4 },
+    { id: `hoops_sniper`, title: `Park Sniper`, desc: `Sink 5 streetball shots at the park hoops`, rewardCash: 110, rewardRep: 30, goal: 5 },
+    { id: `speed_demon`, title: `I-285 Speed Demon`, desc: `Reach 95+ MPH in a vehicle using NOS boost`, rewardCash: 140, rewardRep: 35, goal: 1 },
+    { id: `clean_money`, title: `Clean Money`, desc: `Launder $500 of dirty street cash`, rewardCash: 180, rewardRep: 50, goal: 500 },
+    { id: `territory_boss`, title: `Territory Boss`, desc: `Control 4 or more Atlanta neighborhoods at once`, rewardCash: 270, rewardRep: 80, goal: 4 },
+    { id: `headhunter`, title: `Headhunter`, desc: `Land 10 precision headshots in combat`, rewardCash: 190, rewardRep: 60, goal: 10 },
+    { id: `untouchable`, title: `Untouchable`, desc: `Reach a 5-kill streak in a single life`, rewardCash: 240, rewardRep: 75, goal: 5 },
+    { id: `iced_out`, title: `Iced Out Drip`, desc: `Own at least 3 outfits, chains, or hats in Wardrobe`, rewardCash: 160, rewardRep: 40, goal: 3 },
+    { id: `real_estate`, title: `ATL Mogul`, desc: `Purchase 2 Atlanta businesses or properties`, rewardCash: 300, rewardRep: 90, goal: 2 },
+    { id: `master_gunsmith`, title: `Master Gunsmith`, desc: `Install 3 Black Market weapon mods`, rewardCash: 210, rewardRep: 55, goal: 3 },
+    { id: `bounty_hunter`, title: `Bounty Collector`, desc: `Eliminate 2 Most Wanted rival lieutenants`, rewardCash: 250, rewardRep: 75, goal: 2 },
+    { id: `drift_king`, title: `Drift King`, desc: `Earn $150 in total street drift bonuses`, rewardCash: 170, rewardRep: 45, goal: 150 },
+    { id: `six_figure`, title: `Heavy Motion`, desc: `Hold $3,000+ in combined Cash & Bank funds`, rewardCash: 300, rewardRep: 100, goal: 3e3 },
   ],
   Md = [
-    { kind: `tags`, title: `Spray 2 Crew Graffiti Tags`, target: 2, rewardCash: 220, rewardRep: 40 },
-    { kind: `dice_wins`, title: `Win 2 Street Cee-Lo Rolls`, target: 2, rewardCash: 240, rewardRep: 35 },
-    { kind: `hoops`, title: `Sink 3 Shots at the Park Court`, target: 3, rewardCash: 190, rewardRep: 30 },
-    { kind: `kills`, title: `Drop 4 Rival Shooters`, target: 4, rewardCash: 310, rewardRep: 55 },
-    { kind: `headshots`, title: `Land 2 Clean Headshots`, target: 2, rewardCash: 280, rewardRep: 50 },
-    { kind: `hustles`, title: `Complete 2 Burner Phone Hustles`, target: 2, rewardCash: 340, rewardRep: 60 },
-    { kind: `drift_cash`, title: `Earn $60 from Handbrake Drifts`, target: 60, rewardCash: 230, rewardRep: 40 },
-    { kind: `launder`, title: `Wash $200 in Dirty Cash`, target: 200, rewardCash: 260, rewardRep: 45 },
+    { kind: `tags`, title: `Spray 2 Crew Graffiti Tags`, target: 2, rewardCash: 130, rewardRep: 40 },
+    { kind: `dice_wins`, title: `Win 2 Street Cee-Lo Rolls`, target: 2, rewardCash: 140, rewardRep: 35 },
+    { kind: `hoops`, title: `Sink 3 Shots at the Park Court`, target: 3, rewardCash: 110, rewardRep: 30 },
+    { kind: `kills`, title: `Drop 4 Rival Shooters`, target: 4, rewardCash: 190, rewardRep: 55 },
+    { kind: `headshots`, title: `Land 2 Clean Headshots`, target: 2, rewardCash: 170, rewardRep: 50 },
+    { kind: `hustles`, title: `Complete 2 Burner Phone Hustles`, target: 2, rewardCash: 200, rewardRep: 60 },
+    { kind: `drift_cash`, title: `Earn $60 from Handbrake Drifts`, target: 60, rewardCash: 140, rewardRep: 40 },
+    { kind: `launder`, title: `Wash $200 in Dirty Cash`, target: 200, rewardCash: 160, rewardRep: 45 },
   ];
 function Nd(e = 0) {
   let t = [],
@@ -35542,7 +35542,7 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `Story Ch. 1`,
-    rewardCash: 300,
+    rewardCash: 180,
     rewardDirtyCash: 0,
     rewardRep: 60,
     estimatedTimeLabel: `5 min`,
@@ -35561,8 +35561,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `Story Ch. 2`,
-    rewardCash: 650,
-    rewardDirtyCash: 150,
+    rewardCash: 390,
+    rewardDirtyCash: 90,
     rewardRep: 95,
     estimatedTimeLabel: `6 min`,
     accentHex: `#facc15`,
@@ -35580,8 +35580,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `Story Ch. 3`,
-    rewardCash: 900,
-    rewardDirtyCash: 250,
+    rewardCash: 540,
+    rewardDirtyCash: 150,
     rewardRep: 145,
     estimatedTimeLabel: `6 min`,
     accentHex: `#f59e0b`,
@@ -35599,8 +35599,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `Story Ch. 4`,
-    rewardCash: 1200,
-    rewardDirtyCash: 380,
+    rewardCash: 720,
+    rewardDirtyCash: 230,
     rewardRep: 175,
     estimatedTimeLabel: `8 min`,
     accentHex: `#f59e0b`,
@@ -35618,8 +35618,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `Story Ch. 5`,
-    rewardCash: 1300,
-    rewardDirtyCash: 300,
+    rewardCash: 780,
+    rewardDirtyCash: 180,
     rewardRep: 180,
     estimatedTimeLabel: `6 min`,
     accentHex: `#fb923c`,
@@ -35637,8 +35637,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `Story Ch. 6`,
-    rewardCash: 1400,
-    rewardDirtyCash: 300,
+    rewardCash: 840,
+    rewardDirtyCash: 180,
     rewardRep: 195,
     estimatedTimeLabel: `7 min`,
     accentHex: `#fb923c`,
@@ -35656,8 +35656,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `Story Ch. 7`,
-    rewardCash: 4200,
-    rewardDirtyCash: 1200,
+    rewardCash: 2520,
+    rewardDirtyCash: 720,
     rewardRep: 230,
     estimatedTimeLabel: `8 min`,
     accentHex: `#fb923c`,
@@ -35675,8 +35675,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `Story Ch. 8`,
-    rewardCash: 1500,
-    rewardDirtyCash: 300,
+    rewardCash: 900,
+    rewardDirtyCash: 180,
     rewardRep: 240,
     estimatedTimeLabel: `5 min`,
     accentHex: `#f97316`,
@@ -35694,8 +35694,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `Story Ch. 9`,
-    rewardCash: 1600,
-    rewardDirtyCash: 450,
+    rewardCash: 960,
+    rewardDirtyCash: 270,
     rewardRep: 260,
     estimatedTimeLabel: `7 min`,
     accentHex: `#f97316`,
@@ -35713,8 +35713,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `Story Ch. 10`,
-    rewardCash: 2400,
-    rewardDirtyCash: 600,
+    rewardCash: 1440,
+    rewardDirtyCash: 360,
     rewardRep: 300,
     estimatedTimeLabel: `10 min`,
     accentHex: `#ef4444`,
@@ -35732,8 +35732,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `Story Ch. 11`,
-    rewardCash: 2600,
-    rewardDirtyCash: 700,
+    rewardCash: 1560,
+    rewardDirtyCash: 420,
     rewardRep: 330,
     estimatedTimeLabel: `8 min`,
     accentHex: `#ef4444`,
@@ -35751,8 +35751,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `Story Ch. 12`,
-    rewardCash: 6e3,
-    rewardDirtyCash: 1500,
+    rewardCash: 3600,
+    rewardDirtyCash: 900,
     rewardRep: 500,
     estimatedTimeLabel: `10 min`,
     accentHex: `#ef4444`,
@@ -35767,8 +35767,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `All Ranks`,
-    rewardCash: 600,
-    rewardDirtyCash: 220,
+    rewardCash: 360,
+    rewardDirtyCash: 130,
     rewardRep: 130,
     estimatedTimeLabel: `2–3 min`,
     accentHex: `#ef4444`,
@@ -35783,8 +35783,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 120,
     rankLabel: `Block Runner+`,
-    rewardCash: 920,
-    rewardDirtyCash: 360,
+    rewardCash: 550,
+    rewardDirtyCash: 220,
     rewardRep: 185,
     estimatedTimeLabel: `3–4 min`,
     accentHex: `#dc2626`,
@@ -35800,8 +35800,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 0,
     rankLabel: `All Ranks`,
-    rewardCash: 480,
-    rewardDirtyCash: 280,
+    rewardCash: 290,
+    rewardDirtyCash: 170,
     rewardRep: 125,
     estimatedTimeLabel: `2 min`,
     accentHex: `#f59e0b`,
@@ -35817,8 +35817,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 120,
     rankLabel: `Block Runner+`,
-    rewardCash: 680,
-    rewardDirtyCash: 460,
+    rewardCash: 410,
+    rewardDirtyCash: 280,
     rewardRep: 165,
     estimatedTimeLabel: `3 min`,
     accentHex: `#fb923c`,
@@ -35834,8 +35834,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 120,
     rankLabel: `Block Runner+`,
-    rewardCash: 750,
-    rewardDirtyCash: 400,
+    rewardCash: 450,
+    rewardDirtyCash: 240,
     rewardRep: 175,
     estimatedTimeLabel: `2–3 min`,
     accentHex: `#f43f5e`,
@@ -35850,8 +35850,8 @@ var rf = [
     rankRestriction: `any`,
     minRep: 300,
     rankLabel: `Shooter+`,
-    rewardCash: 1100,
-    rewardDirtyCash: 650,
+    rewardCash: 660,
+    rewardDirtyCash: 390,
     rewardRep: 225,
     estimatedTimeLabel: `3–4 min`,
     accentHex: `#e11d48`,
@@ -35866,7 +35866,7 @@ var rf = [
     minRep: 0,
     maxRepExclusive: 300,
     rankLabel: `Youngin / Block Runner Only`,
-    rewardCash: 300,
+    rewardCash: 180,
     rewardDirtyCash: 0,
     rewardRep: 120,
     estimatedTimeLabel: `2 min`,
@@ -35882,7 +35882,7 @@ var rf = [
     minRep: 0,
     maxRepExclusive: 300,
     rankLabel: `Youngin / Block Runner Only`,
-    rewardCash: 420,
+    rewardCash: 250,
     rewardDirtyCash: 0,
     rewardRep: 145,
     estimatedTimeLabel: `3 min`,
@@ -35897,8 +35897,8 @@ var rf = [
     rankRestriction: `high_only`,
     minRep: 300,
     rankLabel: `Shooter+ Only (300 Rep)`,
-    rewardCash: 1050,
-    rewardDirtyCash: 560,
+    rewardCash: 630,
+    rewardDirtyCash: 340,
     rewardRep: 195,
     estimatedTimeLabel: `3–4 min`,
     accentHex: `#22c55e`,
@@ -35912,7 +35912,7 @@ var rf = [
     rankRestriction: `high_only`,
     minRep: 550,
     rankLabel: `Certified+ Only (550 Rep)`,
-    rewardCash: 1600,
+    rewardCash: 960,
     rewardDirtyCash: 900,
     rewardRep: 260,
     estimatedTimeLabel: `4–5 min`,
@@ -57391,7 +57391,7 @@ function N0(e, t) {
       o = Math.hypot(Math.max(0, Math.abs(e - a.x) - a.halfX), Math.max(0, Math.abs(t - a.z) - a.halfZ));
     if (o < 0.45) return F.lerp(a.y, n + r, F.smoothstep(o, 0, 0.45));
   }
-  return n + r;
+  return z6domeY(e, t, n + r);
 }
 function P0(e, t, n = new L()) {
   let r = 1.25,
@@ -128440,7 +128440,7 @@ var Wy = new L(),
             ];
           for (let [t, n, r, i, a] of gr) {
             let o = O_({ length: r, width: i, curbMat: ye, grassMat: ve });
-            (o.position.set(t, 0, n), (o.rotation.y = a), e.add(o));
+            (o.position.set(t, 0, n), (o.rotation.y = a), z6hug(o), e.add(o));
           }
           let _r = new H({ map: t.streetGrate, roughness: 0.56, metalness: 0.68, polygonOffset: !0, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }),
             vr = [
@@ -130328,12 +130328,21 @@ var Wy = new L(),
                 ve = [],
                 ye = [],
                 be = (e, t, n, r) => {
-                  let i = O0(e, t);
-                  (N.position.set(e, i + 0.14, t),
-                    N.rotation.set(0, r ? 0 : Math.PI / 2, 0),
-                    N.scale.set(1.15, 0.24, n),
-                    N.updateMatrix(),
-                    _e.push(N.matrix.clone()));
+                  // short tilted pieces: one long flat box hung in the air wherever the street slopes
+                  for (let i = 0, a = Math.ceil(n / 3), o = n / a; i < a; i++) {
+                    let s = -n / 2 + (i + 0.5) * o,
+                      c = r ? e : e + s,
+                      l = r ? t + s : t,
+                      u = r ? O0(c, l - o / 2) : O0(c - o / 2, l),
+                      d = r ? O0(c, l + o / 2) : O0(c + o / 2, l),
+                      f = Math.atan2(d - u, o),
+                      p = Math.hypot(o, d - u) + 0.03;
+                    (N.position.set(c, (u + d) / 2 + 0.14, l),
+                      N.rotation.set(r ? -f : 0, 0, r ? 0 : f),
+                      r ? N.scale.set(1.15, 0.24, p) : N.scale.set(p, 0.24, 1.15),
+                      N.updateMatrix(),
+                      _e.push(N.matrix.clone()));
+                  }
                   let a = Math.max(2, Math.floor(n / 9.5));
                   for (let i = 0; i < a; i++) {
                     let o = -n * 0.42 + (a > 1 ? (i / (a - 1)) * n * 0.84 : 0),
@@ -130461,14 +130470,6 @@ var Wy = new L(),
                   }
                 };
               for (let [e, t, n, r] of [
-                [-40, -18, `S`, 3],
-                [40, 18, `N`, 3],
-                [-108, -76, `S`, 2],
-                [108, 76, `N`, 2],
-                [-108, 76, `N`, 2],
-                [108, -76, `S`, 2],
-                [-42, -124, `N`, 2],
-                [42, 124, `S`, 2],
                 [279.6, 78, `E`, 1],
                 [279.6, 108, `E`, 1],
               ])
@@ -130930,6 +130931,7 @@ var Wy = new L(),
                   a.position.set(t.x, n - 0.35, t.z),
                   (a.receiveShadow = !0),
                   (a.castShadow = !1),
+                  z6dome(a),
                   o.add(a));
                 let s = new z(h, r),
                   c = Math.cos(t.rot) * t.rx * 0.48,
@@ -130938,6 +130940,7 @@ var Wy = new L(),
                   (s.scale.set(t.rx * 0.68, t.ry * 0.72, t.rz * 0.75),
                   (s.rotation.y = t.rot + 0.55),
                   s.position.set(t.x + c, O0(t.x + c, t.z + l) - 0.35, t.z + l),
+                  z6dome(s),
                   (s.receiveShadow = !0),
                   o.add(s),
                   t.hasWall)
@@ -133923,9 +133926,9 @@ var Wy = new L(),
           (c.contested = !1),
           (c.captureProgress = 0),
           (c.capturingGang = null),
-          (this.playerCash += 300),
+          (this.playerCash += 150),
           (this.playerRep += 90),
-          (l = `TAGGED & CLAIMED ${c.name.toUpperCase()} (+$300)`))),
+          (l = `TAGGED & CLAIMED ${c.name.toUpperCase()} (+$150)`))),
         this.speakPlayerBubble(`* sprays ${gd[this.playerGang].shortName} tag across the block *`, gd[this.playerGang].accentHex, 4.4),
         this.pushChatter(this.streetAlias, this.playerGang, uf(`sign`, this.playerGang)),
         this.grantSkillXp(`respect`, 20),
@@ -134082,7 +134085,7 @@ var Wy = new L(),
           return;
         }
         --this.rpInventory.streetPacks;
-        let e = 135 + Math.floor(Math.random() * 55);
+        let e = 85 + Math.floor(Math.random() * 40);
         ((this.dirtyCash += e),
           (this.playerRep += 15),
           (this.rpProfile.stats.packsFlipped += 1),
@@ -134100,7 +134103,7 @@ var Wy = new L(),
         let e = uf(`civRumor`, this.playerGang);
         ((n.headNodTimer = 0.7), this.speakNpc(n, e, 5.2, !0), (this.playerRep += 5), this.showBanner(`Street Intel from ${n.name} (+5 Rep)`));
       } else if (e === `civ_stickup`) {
-        let e = 75 + Math.floor(Math.random() * 115);
+        let e = 40 + Math.floor(Math.random() * 70);
         ((this.dirtyCash += e),
           this.npcInteractCooldowns.set(n.id, r + 4e4),
           this.addWantedHeat(this.wearingMask ? 16 : 28),
@@ -134357,7 +134360,7 @@ var Wy = new L(),
         n.level < 10 && n.xp >= n.nextXp;
       ) {
         ((n.xp -= n.nextXp), (n.level += 1), (n.nextXp = Math.round(n.nextXp * 1.35)));
-        let t = n.level * 100;
+        let t = n.level * 60;
         ((this.playerCash += t),
           this.sound.playLevelUpChime(),
           this.pushCombatPopup(`${Ed[e].label.toUpperCase()} LV.${n.level}`, `+$${t} Bonus`, Ed[e].accent),
@@ -134922,7 +134925,7 @@ var Wy = new L(),
           npcId: t.id,
           name: t.name,
           gang: n,
-          rewardCash: 240 + Math.floor(Math.random() * 210),
+          rewardCash: 150 + Math.floor(Math.random() * 120),
           rewardRep: 55,
           x: t.x,
           z: t.z,
@@ -135075,7 +135078,7 @@ var Wy = new L(),
             ((this.hoopsStreak += 1),
               (this.rpProfile.stats.hoopsMade += 1),
               this.hoopsStreak > this.rpProfile.stats.hoopsBestStreak && (this.rpProfile.stats.hoopsBestStreak = this.hoopsStreak));
-            let e = 35 + Math.min(65, this.hoopsStreak * 15);
+            let e = 20 + Math.min(40, this.hoopsStreak * 8);
             ((this.playerCash += e),
               (this.playerRep += 12),
               (this.workoutBuffTimer = Math.max(this.workoutBuffTimer, 45)),
@@ -135345,7 +135348,7 @@ var Wy = new L(),
           targetX: n.x,
           targetZ: n.z,
           targetName: n.name,
-          rewardCash: 260,
+          rewardCash: 150,
           rewardRep: 40,
           progress: 0,
           timeLeft: 95,
@@ -135360,7 +135363,7 @@ var Wy = new L(),
           targetX: n.x,
           targetZ: n.z,
           targetName: n.name,
-          rewardCash: 320,
+          rewardCash: 190,
           rewardRep: 55,
           progress: 0,
           timeLeft: 105,
@@ -135376,7 +135379,7 @@ var Wy = new L(),
           targetX: t.x,
           targetZ: t.z,
           targetName: t.name,
-          rewardCash: 225,
+          rewardCash: 130,
           rewardRep: 35,
           progress: 0,
           timeLeft: 90,
@@ -137650,8 +137653,10 @@ var Wy = new L(),
         else if (e.button === 0) {
           if (
             (this.activeEmote !== `none` && ((this.activeEmote = `none`), (this.emoteTimer = 0), this.syncWeaponVisibility()),
-            !this.inPrison && !this.hasAnyOwnedWeapon())
-          ) {
+            !this.inPrison && this.holstered && z6punch(this))
+          )
+            return;
+          if (!this.inPrison && !this.hasAnyOwnedWeapon()) {
             ((this.holstered = !0), (this.isDraggingLook = !0));
             let e = performance.now();
             e - this.unarmedNoticeCooldown > 2400 &&
@@ -138179,8 +138184,8 @@ var Wy = new L(),
                   : this.killComboCount === 2
                     ? `DOUBLE KILL`
                     : null;
-            let n = a ? 25 : 0,
-              r = (e.isApd ? 325 : a ? 250 : 150) + (o ? 100 : 0) + t + n;
+            let n = a ? 10 : 0,
+              r = (e.isApd ? 120 : a ? 80 : 50) + (o ? 30 : 0) + Math.round(t * 0.4) + n;
             this.playerCash += r;
             let i = this.bounties.findIndex((t) => t.npcId === e.id);
             if (i >= 0) {
@@ -138226,13 +138231,13 @@ var Wy = new L(),
                     : a && this.showBanner(`INSTA HEADSHOT · ${e.name} (+$${r})`),
               this.registerCombatKill({ isHeadshot: a, caughtLacking: o, isApd: e.isApd, cashReward: r }),
               this.playerStreak === 3
-                ? (this.showBanner(`3x Street Streak · +$200 Bonus · +40 Rep`),
-                  (this.playerCash += 200),
+                ? (this.showBanner(`3x Street Streak · +$80 Bonus · +40 Rep`),
+                  (this.playerCash += 80),
                   (this.playerRep += 40),
                   this.activeCutscene || this.voiceLines.speakPlayerCallout(this.streetAlias || `You`, `killStreak`, this.playerGang))
                 : this.playerStreak === 5
-                  ? (this.showBanner(`5x City Demon · +$400 Bonus · +80 Rep`),
-                    (this.playerCash += 400),
+                  ? (this.showBanner(`5x City Demon · +$160 Bonus · +80 Rep`),
+                    (this.playerCash += 160),
                     (this.playerRep += 80),
                     this.activeCutscene || this.voiceLines.speakPlayerCallout(this.streetAlias || `You`, `killStreak`, this.playerGang))
                   : Math.random() < 0.48 && !this.activeCutscene && this.voiceLines.speakPlayerCallout(this.streetAlias || `You`, `kill`, this.playerGang),
@@ -138342,7 +138347,7 @@ var Wy = new L(),
           ((this.hasShank = !1),
             (this.prisonWeapon = `fists`),
             (this.playerRespawnTimer = 3),
-            this.showBanner(e ? `KNOCKED OUT IN CELLBLOCK · GUNS & SHANK LOST (CASH KEPT)` : `KNOCKED OUT IN CELLBLOCK · SHANK CONFISCATED (CASH KEPT)`),
+            this.showBanner(e ? `KNOCKED OUT IN CELLBLOCK · GUNS, MODS & SHANK LOST (CASH KEPT)` : `KNOCKED OUT IN CELLBLOCK · SHANK CONFISCATED (CASH KEPT)`),
             this.syncWeaponVisibility(),
             this.emitHud());
           return;
@@ -138357,13 +138362,14 @@ var Wy = new L(),
         ((this.wantedHeat = Math.max(0, this.wantedHeat - 45)),
           this.getWantedLevel() < 1 && this.withdrawApdUnits(),
           (this.playerRespawnTimer = 4),
-          this.showBanner(t ? `DOWNED · GUNS LOST (CASH KEPT) · RE-UP ON BLACK MARKET [P]` : `DOWNED · CASH KEPT`),
+          this.showBanner(t ? `DOWNED · GUNS & MODS LOST (CASH KEPT) · RE-UP ON BLACK MARKET [P]` : `DOWNED · CASH KEPT`),
           this.syncWeaponVisibility(),
           this.emitHud());
       }
     }
     stripPlayerGunsOnDeath() {
       let e = this.ownedWeapons.size > 0;
+      ((this.megaCareer.weaponLoadouts = dd()), Ud(this.megaCareer));
       (this.ownedWeapons.clear(), (this.arpBinaryMode = !1), (this.binaryReleaseArmed = !1), (this.binaryReleasePending = !1), (this.holstered = !0));
       for (let e of wd) this.ammo[e] = { inMag: 0, reserve: 0 };
       return (this.rebuildFpsWeapons(), this.rebuildPlayerWeapon(), e);
@@ -138565,7 +138571,7 @@ var Wy = new L(),
             : this.multiKillCount === 5
               ? ((e = `UNSTOPPABLE`), (t = 400), (n = `#ec4899`))
               : this.multiKillCount >= 6 && ((e = `ZONE 6 LEGEND`), (t = 500), (n = `#a855f7`)),
-          (this.playerCash += t),
+          ((t = Math.round(t * 0.4)), (this.playerCash += t)),
           (this.playerRep += this.multiKillCount * 15),
           this.pushCombatPopup(e, n, `+$${t} STREAK`, 2));
       }
@@ -139601,7 +139607,7 @@ var Wy = new L(),
         for (let n of this.territories) n.owner === this.playerGang && (e++, (t += Math.round(n.incomePerTick * (n.fortified ? 1.35 : 1))));
         if (t > 0) {
           let n = e >= 4 ? 1.3 : e >= 2 ? 1.15 : 1,
-            r = Math.round(t * n);
+            r = Math.round(t * n * 0.5);
           ((this.playerCash += r), this.sound.playPickup(`cash`), this.advanceAchievement(`territory_boss`, e, !0));
           let i = this.getTerritoryAt(this.playerX, this.playerZ);
           (i && i.owner === this.playerGang && this.grantSkillXp(`respect`, 10),
@@ -140215,9 +140221,9 @@ var Wy = new L(),
         (e.captureProgress = Math.min(100, e.captureProgress + n)),
         e.captureProgress >= 100 && (e.owner, (e.owner = t), (e.captureProgress = 0), (e.capturingGang = null), (e.contested = !1), t === this.playerGang))
       ) {
-        ((this.playerCash += 500), (this.playerRep += 150), this.sound.playRallySignal());
+        ((this.playerCash += 250), (this.playerRep += 150), this.sound.playRallySignal());
         let n = this.territories.filter((e) => e.owner === t).length;
-        (this.showBanner(`HOOD CLAIMED: ${e.name.toUpperCase()} (${n}/${this.territories.length}) · +$500 · +150 REP`),
+        (this.showBanner(`HOOD CLAIMED: ${e.name.toUpperCase()} (${n}/${this.territories.length}) · +$250 · +150 REP`),
           this.pushChatter(gd[t].npcNames[0], t, uf(`turfCapture`, t)),
           this.pushNews(`${gd[t].name.toUpperCase()} CLAIMED ${e.name.toUpperCase()} AFTER HEAVY STREET GUNFIRE.`, `turf`, t));
         let r = (e.minX + e.maxX) * 0.5,
@@ -141038,7 +141044,7 @@ var Wy = new L(),
       let p = i && Math.abs(t.curSpeed) > 6.5 && Math.abs(r) > 0;
       if (((t.drifting = p), p)) t.driftScore += Math.round(Math.abs(t.curSpeed) * 9.5 * e);
       else if (t.driftScore >= 45) {
-        let e = Math.min(180, Math.round(t.driftScore * 0.35));
+        let e = Math.min(90, Math.round(t.driftScore * 0.18));
         ((this.playerCash += e),
           (this.megaCareer.records.totalDriftsCash += e),
           this.grantSkillXp(`driving`, Math.min(35, Math.round(t.driftScore * 0.08))),
@@ -141361,7 +141367,7 @@ var Wy = new L(),
             breatheOffset: 0,
             inspectProgress: !this.inPrison && !this.holstered && !this.reloading && this.weaponInspectTimer > 0 ? 1 - this.weaponInspectTimer / 3.4 : 0,
           }),
-          this.inPrison && this.meleeSwingTimer > 0)
+          (this.inPrison || this.holstered) && this.meleeSwingTimer > 0)
         ) {
           let e = Math.sin((this.meleeSwingTimer / 0.24) * Math.PI);
           this.prisonWeapon === `shank` || !this.meleeSwingLeft
@@ -141755,7 +141761,7 @@ var Wy = new L(),
           this.meleeCooldown > 0 && (this.meleeCooldown = Math.max(0, this.meleeCooldown - e)),
           this.meleeSwingTimer > 0 && (this.meleeSwingTimer = Math.max(0, this.meleeSwingTimer - e)),
           this.isFiring && this.meleeCooldown <= 0 && this.performPlayerPrisonMelee())
-        : (this.fireCooldown > 0 && (this.fireCooldown -= e),
+        : (z6punchTick(this, e), this.fireCooldown > 0 && (this.fireCooldown -= e),
           ((this.binaryReleasePending &&
             this.fireCooldown <= 0 &&
             ((this.binaryReleasePending = !1),
@@ -142700,11 +142706,22 @@ var Wy = new L(),
         let C = 0,
           w = 0;
         i.crouching = !1;
-        let T = i.role === `event_creeper` && i.hp >= i.maxHp && Math.hypot(this.playerX - i.x, this.playerZ - i.z) > 18.5;
+        let z6fs = z6fists(this, i, d),
+          T = i.role === `event_creeper` && i.hp >= i.maxHp && Math.hypot(this.playerX - i.x, this.playerZ - i.z) > 18.5;
         if (T) {
           let t = this.getRecastSteer(i, i.targetX, i.targetZ, e),
             n = Math.hypot(i.targetX - i.x, i.targetZ - i.z);
           ((i.crouching = !0), n > 1.5 && t.len > 0.05 && ((C = t.dx), (w = t.dz), (i.yaw = this.dampAngle(i.yaw, Math.atan2(-C, -w), 9, e))));
+        } else if (z6fs) {
+          let t = this.playerX - i.x,
+            n = this.playerZ - i.z,
+            r = Math.hypot(t, n);
+          i.yaw = this.dampAngle(i.yaw, Math.atan2(-t, -n), 12, e);
+          if (r > 1.3) {
+            let t = this.getRecastSteer(i, this.playerX, this.playerZ, e);
+            ((C = t.dx), (w = t.dz));
+          }
+          z6brawl(this, i, r, e);
         } else if (b) {
           if (Math.hypot(i.targetX - i.x, i.targetZ - i.z) > 1.35) {
             let t = this.getRecastSteer(i, i.targetX, i.targetZ, e);
@@ -142776,7 +142793,7 @@ var Wy = new L(),
           (this.activeEmote === `hands_up` ||
             (n <= 1 && this.playerFiredRecently <= 0 && this.crimesCopAssaults === 0) ||
             (n === 2 && this.playerFiredRecently <= 0 && this.holstered));
-        if (y && !T && !E && i.reloadingTimer <= 0) {
+        if (y && !z6fs && !T && !E && i.reloadingTimer <= 0) {
           if (i.burstPause > 0) i.burstPause -= e;
           else if (((i.fireCooldown -= e), i.fireCooldown <= 0)) {
             if (
@@ -142819,6 +142836,8 @@ var Wy = new L(),
                     : i.headingToCar
                       ? 3.6
                       : 2
+                : z6fs
+                  ? 4.7
                 : b
                   ? 5.3
                   : y
@@ -142889,7 +142908,7 @@ var Wy = new L(),
               this.applyEmoteRigPose(i.rig, i.faction, `gang_sign`, this.breatheTime + r * 0.7, t),
               i.signTimer <= 0 && ((i.rig.weaponRig.group.visible = !ne), i.rig.applyHandPose?.(`relaxed`)));
           else {
-            let e = i.reloadingTimer > 0 ? `reloading` : S && i.seat?.kind === `studio_booth` ? `studio_mic` : ne ? `chill` : `armed`;
+            let e = z6fs ? `holstered` : i.reloadingTimer > 0 ? `reloading` : S && i.seat?.kind === `studio_booth` ? `studio_mic` : ne ? `chill` : `armed`;
             this.animateCharacterRig(i.rig, {
               dt: t,
               walkPhase: i.walkPhase,
@@ -142907,6 +142926,7 @@ var Wy = new L(),
               lookYaw: re,
               headNod: i.headNodTimer ? Math.min(1, i.headNodTimer / 0.75) : 0,
             });
+            z6fs ? (z6brawlPose(i, t), (i.z6posed = !0)) : i.z6posed && ((i.z6posed = !1), i.rig.applyHandPose?.(`relaxed`));
           }
           i.flinchTimer > 0 && this.applyHitZoneFlinch(i.rig, i.flinchZone, i.flinchTimer);
         }
@@ -143468,10 +143488,10 @@ var Wy = new L(),
         let i = (n.x - this.playerX) ** 2 + (n.z - this.playerZ) ** 2;
         this.phase === `playing` && i < 1.85 * 1.85
           ? (n.kind === `cash`
-              ? ((this.playerCash += 125),
+              ? ((this.playerCash += 60),
                 this.sound.playPickup(`cash`),
                 this.effekseer.play(`cash_shimmer`, Wy.set(n.x, r + 0.65, n.z), void 0, 1),
-                this.showBanner(`Picked up +$125 Street Cash`))
+                this.showBanner(`Picked up +$60 Street Cash`))
               : ((this.playerArmor = Math.min(100, this.playerArmor + 30)),
                 (this.playerHealth = Math.min(100, this.playerHealth + 25)),
                 this.sound.playPickup(`armor`),
@@ -146497,7 +146517,7 @@ var Wy = new L(),
           } else this.completeMission(`Both wholesale bricks moved clean — Atlanta trap running through you.`);
           return;
         }
-        let t = 220 + e.waypointIdx * 30;
+        let t = 120 + e.waypointIdx * 20;
         if (
           ((this.playerCash += t),
           (this.dirtyCash += 90),
