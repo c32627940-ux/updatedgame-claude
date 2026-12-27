@@ -52270,22 +52270,7 @@ function J_(e) {
   return { color: n, bump: i, normal: W_(i, 3), roughness: o, emissive: c };
 }
 function Y_(e) {
-  let t = document.createElement(`canvas`);
-  ((t.width = 256), (t.height = 64));
-  let n = t.getContext(`2d`);
-  return (
-    (n.fillStyle = `#0d5c38`),
-    n.fillRect(0, 0, 256, 64),
-    (n.strokeStyle = `#f1f5f9`),
-    (n.lineWidth = 4),
-    n.strokeRect(4, 4, 248, 56),
-    (n.fillStyle = `#ffffff`),
-    (n.font = `bold 24px sans-serif`),
-    (n.textAlign = `center`),
-    (n.textBaseline = `middle`),
-    n.fillText(e, 128, 34),
-    t
-  );
+  return z6street(e);
 }
 function X_(e) {
   let t = 1024,
@@ -52389,13 +52374,13 @@ function Z_(e) {
       (n.fillStyle = `#f59e0b`),
       (n.font = `bold 34px Oswald, Impact, sans-serif`),
       (n.textAlign = `center`),
-      n.fillText(`WELCOME TO EAST ATLANTA`, 512, 82),
+      n.fillText(`WELCOME TO EAST ATLANTA`, 512, 82, 920),
       (n.fillStyle = `#ffffff`),
       (n.font = `900 116px Impact, Oswald, sans-serif`),
-      n.fillText(`ZONE 6 · ATL`, 512, 206),
+      n.fillText(`ZONE 6 · ATL`, 512, 206, 920),
       (n.fillStyle = `#e2e8f0`),
       (n.font = `bold 32px Oswald, sans-serif`),
-      n.fillText(`BOULDERCREST  ·  BANKHEAD  ·  EDGEWOOD  ·  OLD NAT’L`, 512, 298));
+      n.fillText(`BOULDERCREST  ·  BANKHEAD  ·  EDGEWOOD  ·  OLD NAT’L`, 512, 298, 920));
   } else {
     let e = n.createLinearGradient(0, 0, 1024, 384);
     (e.addColorStop(0, `#120826`), e.addColorStop(0.5, `#2b0d4c`), e.addColorStop(1, `#0d1b38`), (n.fillStyle = e), n.fillRect(0, 0, 1024, 384));
@@ -52409,36 +52394,20 @@ function Z_(e) {
       (n.fillStyle = `#38bdf8`),
       (n.font = `bold 34px Oswald, Impact, sans-serif`),
       (n.textAlign = `center`),
-      n.fillText(`24/7 MIXTAPE STUDIO · PEACHTREE AVE`, 512, 82),
+      n.fillText(`24/7 MIXTAPE STUDIO · PEACHTREE AVE`, 512, 82, 920),
       (n.fillStyle = `#ffffff`),
       (n.font = `900 104px Impact, Oswald, sans-serif`),
-      n.fillText(`PEACHTREE SOUND LAB`, 512, 204),
+      n.fillText(`PEACHTREE SOUND LAB`, 512, 204, 920),
       (n.fillStyle = `#facc15`),
       (n.font = `bold 34px Oswald, sans-serif`),
-      n.fillText(`808 SESSIONS  ·  BOOK STUDIO TIME  ·  ATLANTA GA`, 512, 298));
+      n.fillText(`808 SESSIONS  ·  BOOK STUDIO TIME  ·  ATLANTA GA`, 512, 298, 920));
   }
   return t;
 }
 function Q_(e, t, n, r, i = `#ffffff`) {
   let a = document.createElement(`canvas`);
-  ((a.width = 512), (a.height = 128));
-  let o = a.getContext(`2d`);
-  return (
-    (o.fillStyle = n),
-    o.fillRect(0, 0, 512, 128),
-    (o.strokeStyle = r),
-    (o.lineWidth = 8),
-    o.strokeRect(6, 6, 500, 116),
-    (o.fillStyle = i),
-    (o.font = `bold 46px Oswald, Impact, sans-serif`),
-    (o.textAlign = `center`),
-    (o.textBaseline = `middle`),
-    o.fillText(e, 256, 50),
-    (o.fillStyle = r),
-    (o.font = `bold 20px sans-serif`),
-    o.fillText(t, 256, 94),
-    a
-  );
+  ((a.width = 1024), (a.height = 256), z6panel(a.getContext(`2d`), 1024, 256, { title: e, sub: t, bg: n, fg: i, acc: r }));
+  return a;
 }
 function $_(e) {
   let t = document.createElement(`canvas`);
@@ -57799,43 +57768,7 @@ var H0 = [
     { z: 112, halfD: 8.2, xMin: -206, xMax: 206 },
   ];
 function W0(e, t, n, r, i) {
-  let a = document.createElement(`canvas`);
-  ((a.width = 128), (a.height = 512));
-  let o = a.getContext(`2d`),
-    s = o.createLinearGradient(0, 0, 128, 512);
-  (s.addColorStop(0, r),
-    s.addColorStop(0.5, `#141218`),
-    s.addColorStop(1, r),
-    (o.fillStyle = s),
-    o.fillRect(0, 0, 128, 512),
-    (o.fillStyle = `rgba(0,0,0,0.28)`));
-  for (let e = 0; e < 18; e++) o.fillRect((e * 17) % 120, (e * 31) % 480, 6, 38);
-  ((o.strokeStyle = i), (o.lineWidth = 6), (o.shadowColor = n), (o.shadowBlur = 16), o.strokeRect(10, 10, 108, 492));
-  let c = e.toUpperCase().split(``),
-    l = (t ? 404 : 460) / Math.max(1, c.length),
-    u = Math.min(62, Math.floor(l * 0.84));
-  ((o.textAlign = `center`), (o.textBaseline = `middle`), (o.font = `900 ${u}px "Arial Black", Impact, sans-serif`));
-  for (let e = 0; e < c.length; e++) {
-    let t = 28 + l * (e + 0.5);
-    ((o.shadowColor = n),
-      (o.shadowBlur = 22),
-      (o.fillStyle = n),
-      o.fillText(c[e], 64, t),
-      (o.shadowBlur = 6),
-      (o.fillStyle = `#fff5f7`),
-      o.fillText(c[e], 64, t));
-  }
-  t &&
-    ((o.shadowColor = i),
-    (o.shadowBlur = 10),
-    (o.fillStyle = i),
-    o.fillRect(16, 442, 96, 44),
-    (o.shadowBlur = 0),
-    (o.fillStyle = `#0e0f14`),
-    (o.font = `900 18px "Arial Black", sans-serif`),
-    o.fillText(t.toUpperCase(), 64, 466));
-  let d = new Ta(a);
-  return ((d.colorSpace = ct), (d.needsUpdate = !0), d);
+  return z6blade(e, t, n, r, i);
 }
 function G0(e) {
   let t = document.createElement(`canvas`);
@@ -57858,25 +57791,7 @@ function G0(e) {
   return ((r.colorSpace = ct), (r.needsUpdate = !0), r);
 }
 function K0(e, t, n, r, i, a = 512, o = 160) {
-  let s = document.createElement(`canvas`);
-  ((s.width = a), (s.height = o));
-  let c = s.getContext(`2d`);
-  c &&
-    ((c.fillStyle = n),
-    c.fillRect(0, 0, a, o),
-    (c.strokeStyle = i),
-    (c.lineWidth = Math.max(4, Math.round(o * 0.045))),
-    c.strokeRect(8, 8, a - 16, o - 16),
-    (c.fillStyle = i),
-    c.fillRect(14, o - 22, a - 28, 6),
-    (c.textAlign = `center`),
-    (c.textBaseline = `middle`),
-    (c.fillStyle = r),
-    (c.font = `900 ${Math.round(o * 0.34)}px Impact, "Arial Black", sans-serif`),
-    c.fillText(e, a / 2, o * (t ? 0.38 : 0.5)),
-    t && ((c.fillStyle = i), (c.font = `700 ${Math.round(o * 0.16)}px "DM Sans", Arial, sans-serif`), c.fillText(t, a / 2, o * 0.72)));
-  let l = new Ta(s);
-  return ((l.colorSpace = ct), (l.needsUpdate = !0), l);
+  return z6canvas(a * 2, o * 2, (q, w, h) => z6panel(q, w, h, { title: e, sub: t, bg: n, fg: r, acc: i }));
 }
 function q0(e, t, n) {
   let r = document.createElement(`canvas`);
@@ -127309,9 +127224,8 @@ var Wy = new L(),
               let k = new z(new B(O + 0.34, 0.16, 0.66), ge);
               k.position.set(0, n.h + 0.98, h / 2 - 0.12);
               let te = new z(new V(1.35, 1.35, 0.54, 16, 1, !1, 0, Math.PI), ge);
-              ((te.rotation.x = Math.PI / 2),
-                (te.rotation.z = Math.PI / 2),
-                te.scale.set(0.65, 1, 1.35),
+              (te.geometry.rotateX(Math.PI / 2).rotateZ(Math.PI / 2),
+                te.scale.set(1.2, 0.24, 1),
                 te.position.set(0, n.h + 0.96, h / 2 - 0.12),
                 _.add(E, D, ee, k, te));
               for (let e of [-m / 2 + 0.04, m / 2 - 0.04])
@@ -127383,23 +127297,9 @@ var Wy = new L(),
                 let t = new z(new V(0.022, 0.022, 1.55, 6), s);
                 (t.position.set(e, 3.72, h / 2 + 0.62), (t.rotation.x = 0.78), _.add(t));
               }
-              let me = yn(n.signTitle, n.signSub, r),
-                he = new H({
-                  map: me,
-                  emissive: 0xffffff,
-                  emissiveMap: me,
-                  emissiveIntensity: 0.42,
-                  roughness: 0.4,
-                  polygonOffset: !0,
-                  polygonOffsetFactor: -3,
-                  polygonOffsetUnits: -3,
-                });
-              ((he.userData.emissiveScale = 0.75), c.push(he));
               let N = Math.min(m - 1.4, 8.8),
-                _e = new z(new B(N + 0.24, 1.66, 0.26), s);
-              _e.position.set(0, 5.02, h / 2 + 0.14);
-              let ve = new z(new B(N, 1.44, 0.1), he);
-              (ve.position.set(0, 5.02, h / 2 + 0.3), _.add(_e, ve));
+                ve = z6sign({ title: n.signTitle, sub: n.signSub, ...(z6signStyle[n.shopType] ?? { bg: r, fg: `#f8fafc`, acc: a }) }, N + 0.2, 1.5, c);
+              (ve.position.set(0, 5.02, h / 2 + 0.01), _.add(ve));
               let i0 = _.children.length;
               let ye = n.shopType === `clinic` ? 0xe8f5ee : n.shopType === `liquor` ? 0xf0eef8 : n.shopType === `armory` ? 0xf4f2ea : 0xf2f4f0,
                 be = new hi({ color: ye, polygonOffset: !0, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -128040,10 +127940,10 @@ var Wy = new L(),
               [-11, -101.5],
               [11, 101.5],
             ],
-            Yn = new V(0.085, 0.095, 0.92, 10),
+            Yn = z6lathe([[0.16, -0.46], [0.16, -0.44], [0.102, -0.425], [0.098, -0.4], [0.086, -0.38], [0.086, 0.4], [0.1, 0.41], [0.1, 0.44], [0.084, 0.455], [0.075, 0.485], [0.045, 0.51], [0, 0.518]], 20),
             Xn = new H({ color: 2501170, metalness: 0.65, roughness: 0.42 }),
-            Zn = new V(0.09, 0.09, 0.14, 10),
-            Qn = new H({ color: 0xeab308, emissive: 9594884, emissiveIntensity: 0.28, roughness: 0.35, metalness: 0.2 }),
+            Zn = n_([new V(0.0885, 0.0885, 0.06, 20, 1, !0), new V(0.0885, 0.0885, 0.06, 20, 1, !0).translate(0, -0.1, 0)]),
+            Qn = new H({ color: 0xeab308, emissive: 9594884, emissiveIntensity: 0.1, roughness: 0.3, metalness: 0.05 }),
             $n = new Zi(Yn, Xn, Jn.length),
             er = new Zi(Zn, Qn, Jn.length);
           (($n.castShadow = !0), ($n.receiveShadow = !0));
@@ -129668,19 +129568,16 @@ var Wy = new L(),
                       M(n, 0.26, 0.55, e.d + 0.35, -a, 0.24 + e.h + 0.58, 0, T, !1, !0),
                       M(n, 0.26, 0.55, e.d + 0.35, a, 0.24 + e.h + 0.58, 0, T, !1, !0));
                   if ((M(n, Math.min(3.2, e.w * 0.4), 0.12, 0.55, 0, 0.24 + e.h - 0.12, 0, ce, !1, !1), e.sign)) {
-                    let t = K0(e.sign.title, e.sign.subtitle, e.sign.bg, e.sign.fg, e.sign.accent),
-                      r = new H({ map: t, emissiveMap: t, emissive: new Bn(e.sign.fg), emissiveIntensity: 0.45, roughness: 0.72, metalness: 0.04 });
-                    ((r.userData.emissiveScale = 0.8), f.push(r));
                     let i = Math.min((e.doorFace === `N` || e.doorFace === `S` ? e.w : e.d) - 1.2, 8.8),
                       s = 0.24 + e.h + 0.2,
-                      c = new z(new B(i, 1.35, 0.24), [j, j, j, j, r, r]);
+                      c = z6sign({ title: e.sign.title, sub: e.sign.subtitle, bg: e.sign.bg, fg: e.sign.fg, acc: e.sign.accent }, i, 1.35, f);
                     (e.doorFace === `N`
-                      ? c.position.set(0, s, -o - 0.18)
+                      ? ((c.rotation.y = Math.PI), c.position.set(0, s, -o - 0.06))
                       : e.doorFace === `S`
-                        ? c.position.set(0, s, o + 0.18)
+                        ? c.position.set(0, s, o + 0.06)
                         : e.doorFace === `E`
-                          ? ((c.rotation.y = Math.PI / 2), c.position.set(a + 0.18, s, 0))
-                          : ((c.rotation.y = Math.PI / 2), c.position.set(-a - 0.18, s, 0)),
+                          ? ((c.rotation.y = Math.PI / 2), c.position.set(a + 0.06, s, 0))
+                          : ((c.rotation.y = -Math.PI / 2), c.position.set(-a - 0.06, s, 0)),
                       n.add(c));
                   }
                   if (e.awningColor !== void 0) {
@@ -131652,15 +131549,9 @@ var Wy = new L(),
               (v.position.set(1.92, 1.24, -0.05), (v.rotation.y = -Math.PI / 2));
               let y = new z(g, _);
               (y.position.set(2.12, 1.24, -0.05), (y.rotation.y = Math.PI / 2), s.add(v, y));
-              let b = new z(new B(2.55, 0.08, 0.48), m);
-              (b.position.set(-0.42, 0.48, -0.34), (b.castShadow = !0));
-              let x = new z(new B(2.55, 0.34, 0.06), m);
-              x.position.set(-0.42, 0.82, -0.58);
-              for (let e of [-1.45, 0.6]) {
-                let t = new z(new B(0.08, 0.48, 0.42), f);
-                (t.position.set(e, 0.24, -0.34), s.add(t));
-              }
-              (s.add(b, x), a.add(s), ce++);
+              let b = new R();
+              (b.position.set(-0.42, 0, -0.34), b.scale.set(1.42, 1, 1), z6prop.bench(b));
+              (s.add(b), a.add(s), ce++);
             }),
               [
                 { x: -34, z: -48, rotY: 0 },
@@ -131685,28 +131576,7 @@ var Wy = new L(),
                 let o = d(e.x, e.z, r, i, 1.32, !0, !0),
                   s = new R();
                 (s.position.set(e.x, o, e.z), (s.rotation.y = e.rotY));
-                let c = t % 2 == 0 ? v : y,
-                  l = new z(new B(2.1, 1.12, 1.26), c);
-                ((l.position.y = 0.64), (l.castShadow = !0), (l.receiveShadow = !0), s.add(l));
-                let p = new z(new B(2.2, 0.08, 1.34), f);
-                ((p.position.y = 1.2), s.add(p));
-                for (let e of [-1.08, 1.08]) {
-                  let t = new z(new B(0.12, 0.22, 0.42), f);
-                  (t.position.set(e, 0.52, 0), s.add(t));
-                }
-                for (let e of [-0.52, 0.52]) {
-                  let t = new z(new B(1, 0.08, 1.32), b);
-                  (t.position.set(e, 1.28, 0), (t.rotation.x = 0.07), (t.castShadow = !0), s.add(t));
-                }
-                for (let [e, t] of [
-                  [-0.82, -0.46],
-                  [0.82, -0.46],
-                  [-0.82, 0.46],
-                  [0.82, 0.46],
-                ]) {
-                  let n = new z(new V(0.08, 0.08, 0.07, 8), b);
-                  ((n.rotation.z = Math.PI / 2), n.position.set(e, 0.08, t), s.add(n));
-                }
+                z6prop.dumpster(s, t);
                 (a.add(s), ce++);
               }));
             let le = [
@@ -131726,12 +131596,7 @@ var Wy = new L(),
               let t = d(e.x, e.z, 0.72, 0.58, 1.55, !0, !0),
                 n = new R();
               (n.position.set(e.x, t, e.z), (n.rotation.y = e.rotY));
-              let r = new z(new B(1.36, 0.2, 0.92), p);
-              r.position.y = 0.1;
-              let i = new z(new B(1.22, 1.32, 0.76), x);
-              ((i.position.y = 0.86), (i.castShadow = !0), (i.receiveShadow = !0));
-              let o = new z(new B(1.28, 0.08, 0.82), f);
-              ((o.position.y = 1.55), n.add(r, i, o), a.add(n), ce++);
+              (z6prop.cabinet(n), a.add(n), ce++);
             }
             [
               { x: -13.2, z: -22, rotY: Math.PI / 2 },
@@ -131752,26 +131617,7 @@ var Wy = new L(),
               let o = d(e.x, e.z, r, i, 1.25, !0, !0),
                 s = new R();
               (s.position.set(e.x, o, e.z), (s.rotation.y = e.rotY));
-              let c = new z(new B(0.46, 0.24, 0.46), f);
-              c.position.set(-0.56, 0.12, 0);
-              let l = new z(new B(0.54, 0.82, 0.54), S);
-              (l.position.set(-0.56, 0.65, 0), (l.castShadow = !0));
-              let p = new z(new V(0.27, 0.27, 0.54, 12, 1, !1, 0, Math.PI), S);
-              ((p.rotation.z = Math.PI / 2), (p.rotation.y = Math.PI / 2), p.position.set(-0.56, 1.06, 0));
-              let m = new z(new B(0.36, 0.12, 0.1), f);
-              (m.position.set(-0.56, 0.92, 0.28), s.add(c, l, p, m));
-              for (let e = 0; e < 2; e++) {
-                let n = 0.08 + e * 0.54,
-                  r = C[(t + e) % C.length],
-                  i = new z(new B(0.36, 0.3, 0.36), f);
-                i.position.set(n, 0.15, 0);
-                let a = new z(new B(0.46, 0.72, 0.44), r);
-                (a.position.set(n, 0.66, 0), (a.castShadow = !0));
-                let o = new z(new Bo(0.34, 0.28), E);
-                o.position.set(n, 0.74, 0.225);
-                let c = new z(new B(0.24, 0.14, 0.24), f);
-                (c.position.set(n, 1.08, 0.04), s.add(i, a, o, c));
-              }
+              z6prop.boxes(s, t);
               (a.add(s), ce++);
             });
             for (let e of [
@@ -131821,32 +131667,7 @@ var Wy = new L(),
               if (!u(e.x, e.z, 0.38, 0.38)) continue;
               let t = d(e.x, e.z, 0.32, 0.32, 0.95, !1),
                 n = new R();
-              if ((n.position.set(e.x, t, e.z), e.kind === `hydrant`)) {
-                let e = new z(te, g);
-                e.position.y = 0.04;
-                let t = new z(k, g);
-                ((t.position.y = 0.38), (t.castShadow = !0));
-                let r = new z(A, _);
-                r.position.y = 0.78;
-                let i = new z(ne, _);
-                ((i.rotation.z = Math.PI / 2), (i.position.y = 0.54));
-                let a = new z(new V(0.064, 0.064, 0.14, 8), _);
-                ((a.rotation.x = Math.PI / 2), a.position.set(0, 0.44, 0.14), n.add(e, t, r, i, a));
-              } else if (e.kind === `trash`) {
-                let e = new z(re, f);
-                ((e.position.y = 0.41), (e.castShadow = !0));
-                let t = new z(ie, f);
-                t.position.y = 0.96;
-                let r = new z(new V(0.276, 0.276, 0.06, 12), w);
-                ((r.position.y = 0.76), n.add(e, t, r));
-              } else {
-                let e = new z(ae, w);
-                ((e.position.y = 0.43), (e.castShadow = !0));
-                let t = new z(oe, f);
-                t.position.y = 0.68;
-                let r = new z(new Ho(0.095, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.5), f);
-                ((r.position.y = 0.86), n.add(e, t, r));
-              }
+              (n.position.set(e.x, t, e.z), (n.rotation.y = Math.abs(e.x) % 3), (z6prop[e.kind] ?? z6prop.bollard)(n));
               (a.add(n), ce++);
             }
             for (let e of [
@@ -131861,27 +131682,7 @@ var Wy = new L(),
               let t = d(e.x, e.z, 0.95, 0.55, 0.95, !0, !0),
                 n = new R();
               (n.position.set(e.x, t, e.z), (n.rotation.y = e.rotY));
-              for (let e of [-0.62, 0.62]) {
-                let t = new z(new B(0.06, 0.95, 0.06), f);
-                (t.position.set(e, 0.45, -0.16), (t.rotation.x = 0.26));
-                let r = new z(new B(0.06, 0.95, 0.06), f);
-                (r.position.set(e, 0.45, 0.16), (r.rotation.x = -0.26), n.add(t, r));
-              }
-              let r = new z(new B(1.52, 0.24, 0.05), D);
-              (r.position.set(0, 0.74, 0), (r.castShadow = !0));
-              let i = new z(new B(1.44, 0.18, 0.05), D);
-              (i.position.set(0, 0.42, 0), n.add(r, i));
-              for (let [e, t] of [
-                [-1.02, 0.22],
-                [1.02, -0.18],
-              ]) {
-                let r = new z(j, f);
-                r.position.set(e, 0.025, t);
-                let i = new z(se, T);
-                (i.position.set(e, 0.31, t), (i.castShadow = !0));
-                let a = new z(new V(0.082, 0.115, 0.11, 10), E);
-                (a.position.set(e, 0.38, t), n.add(r, i, a));
-              }
+              z6prop.barricade(n, D);
               (a.add(n), ce++);
             }
             let ue = [
@@ -131902,17 +131703,7 @@ var Wy = new L(),
               let i = d(e.x, e.z, n, r, 0.85, !0, !0),
                 o = new R();
               (o.position.set(e.x, i, e.z), (o.rotation.y = e.rotY));
-              let s = new z(new B(1.75, 0.08, 0.48), m);
-              (s.position.set(0, 0.44, 0.04), (s.castShadow = !0));
-              let c = new z(new B(1.75, 0.36, 0.07), m);
-              (c.position.set(0, 0.74, -0.2), (c.rotation.x = -0.18), (c.castShadow = !0));
-              for (let e of [-0.72, 0.72]) {
-                let t = new z(new B(0.08, 0.44, 0.48), f);
-                t.position.set(e, 0.22, 0.02);
-                let n = new z(new B(0.08, 0.06, 0.44), f);
-                (n.position.set(e, 0.62, 0.02), o.add(t, n));
-              }
-              (o.add(s, c), a.add(o), ce++);
+              (z6prop.bench(o), a.add(o), ce++);
             }
             let de = [
                 {
