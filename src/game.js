@@ -137045,7 +137045,7 @@ var Wy = new L(),
           a = t.path[Math.min(n, t.i + 3)],
           o = Math.atan2(-(a.x - r.x), -(a.z - r.z)),
           s = Math.abs(Math.atan2(Math.sin(o - e.group.rotation.y), Math.cos(o - e.group.rotation.y)));
-        ((u = t.mode === `drive` ? 21 : e.speed), (u = Math.min(u, s > 0.35 ? 8 : u, 5 + i * 0.8)));
+        ((u = t.mode === `drive` ? 24 : e.speed), (u = Math.min(u, s > 0.35 ? 8 : u, 5 + i * 0.8)));
         let c = this.playerX - r.x,
           l = this.playerZ - r.z,
           d = -Math.sin(e.group.rotation.y),
@@ -139361,7 +139361,7 @@ var Wy = new L(),
           i = this.playerInBush && (this.keys.has(`KeyC`) || this.keys.has(`ControlLeft`)),
           o = (this.holstered ? 7.2 : 4) + (this.wearingMask ? 2.4 : 0) + (i ? 5 : 0) + (r ? 10.5 : t || n ? 4.2 : 0),
           s = a >= 1;
-        ((this.wantedHeat = Math.max(0, this.wantedHeat - o * e)),
+        ((this.wantedHeat = Math.max(0, this.wantedHeat - o * e * (a >= 4 ? 0.5 : a >= 3 ? 0.65 : a >= 2 ? 0.8 : 1))),
           this.getWantedLevel() < 1 &&
             (s && (this.pushChatter(`APD Dispatch`, `apd`, uf(`dispatchLost`, this.playerGang)), this.showBanner(`EVADED APD · HEAT CLEARED`)),
             this.withdrawApdUnits()));
@@ -140289,59 +140289,9 @@ var Wy = new L(),
           }
           continue;
         }
-        let r = n.waypoints[n.segIdx],
-          i = n.waypoints[(n.segIdx + 1) % n.waypoints.length],
-          a = i.x - r.x,
-          o = i.z - r.z,
-          s = Math.hypot(a, o) || 1,
-          c = a / s,
-          l = o / s,
-          u = n.speed;
-        if (this.phase === `playing`) {
-          let e = this.playerX - n.x,
-            t = this.playerZ - n.z,
-            r = e * c + t * l,
-            i = Math.abs(e * -l + t * c),
-            a = e * e + t * t;
-          ((r > -1.8 && r < 13.5 && i < 3.6) || (!this.drivingVehicle && a < 5.6 * 5.6)) &&
-            ((u = 0),
-            n.hornCooldown <= 0 &&
-              r > 1.5 &&
-              r < 11.5 &&
-              i < 3.2 &&
-              ((n.hornCooldown = 3.6), this.sound.playCarHorn(n.style === `pickup` || n.style === `box_truck`)));
-        }
-        if (u > 0)
-          for (let e = 0; e < this.ambientTraffic.length; e++) {
-            if (t === e) continue;
-            let r = this.ambientTraffic[e],
-              i = r.x - n.x,
-              a = r.z - n.z,
-              o = i * c + a * l,
-              s = Math.abs(i * -l + a * c);
-            if (o > 1.5 && o < 10.5 && s < 3.1) {
-              u = 0;
-              break;
-            }
-          }
-        let d = u < n.curSpeed - 1.2;
-        ((n.curSpeed = F.damp(n.curSpeed, u, 6.2, e)),
-          (n.segT += (n.curSpeed * e) / s),
-          n.segT >= 1 && (--n.segT, (n.segIdx = (n.segIdx + 1) % n.waypoints.length)));
-        let f = n.waypoints[n.segIdx],
-          p = n.waypoints[(n.segIdx + 1) % n.waypoints.length];
-        if (
-          ((n.x = F.lerp(f.x, p.x, n.segT)),
-          (n.z = F.lerp(f.z, p.z, n.segT)),
-          (n.yaw = this.dampAngle(n.yaw, Math.atan2(-(p.x - f.x), -(p.z - f.z)), 8.5, e)),
-          this.placeVehicleOnTerrain(n.group, n.x, n.z, n.yaw),
-          n.rig)
-        ) {
-          n.wheelSpin -= (n.curSpeed * e) / n.rig.wheelRadius;
-          for (let e of n.rig.wheelSpinGroups) e.rotation.x = n.wheelSpin;
-          n.rig.brakeLightMat.color.setHex(d ? 0xff2b3d : 0xa91422);
-        }
+        z6traffic(this, n, e);
       }
+      z6backup(this, e);
       let d = this.getWantedLevel();
       (this.gunfireReportTimer > 0 && (this.gunfireReportTimer -= e), this.gunfireRadioTimer > 0 && (this.gunfireRadioTimer -= e));
       let f = Math.floor(t * 9.5) % 2 == 0;
@@ -140394,15 +140344,7 @@ var Wy = new L(),
             i = Math.abs(e * -u + t * l);
           r > -1.5 && r < 14 && i < 3.5 && ((p = 0), !n.code3 && n.hornCooldown <= 0 && r < 11.5 && ((n.hornCooldown = 3.4), this.sound.playCarHorn()));
         }
-        ((n.curSpeed = F.damp(n.curSpeed, p, 7.2, e)),
-          (n.segT += (n.curSpeed * e) / c),
-          n.segT >= 1 && (--n.segT, (n.segIdx = (n.segIdx + 1) % n.waypoints.length)));
-        let m = n.waypoints[n.segIdx],
-          h = n.waypoints[(n.segIdx + 1) % n.waypoints.length],
-          g = F.lerp(m.x, h.x, n.segT),
-          _ = F.lerp(m.z, h.z, n.segT),
-          v = Math.atan2(-(h.x - m.x), -(h.z - m.z));
-        (this.placeVehicleOnTerrain(n.group, g, _, v), this.rideAlong(n));
+        (z6patrol(this, n, p, e), this.rideAlong(n));
       }
       for (let e = 0; e < this.manholeSteam.length; e++) {
         let n = this.manholeSteam[e];
@@ -142603,7 +142545,7 @@ var Wy = new L(),
               i.fireCooldown = 0.18;
             else {
               let e = Cd[i.weaponId];
-              ((i.fireCooldown = 1 / (Math.min(11.5, e.fireRate) * (i.isApd ? 0.52 : 0.72))),
+              ((i.fireCooldown = 1 / (Math.min(11.5, e.fireRate) * (i.isApd ? 0.5 + n * 0.045 : 0.72))),
                 i.burstRemaining--,
                 i.magAmmo--,
                 i.rig.weaponRig.setMagAmmo?.(i.magAmmo, i.isApd ? 20 : 14, 0.5),
@@ -142793,7 +142735,8 @@ var Wy = new L(),
       }
       this.spawnTracer(n2, r2, o.tracerColor, 0.065);
       let f = e.crouching ? 0.08 : 0,
-        p = e.isApd ? 0.46 : 0.66,
+        z6lv = e.isApd ? this.getWantedLevel() : 0,
+        p = e.isApd ? 0.46 + z6lv * 0.045 : 0.66,
         m = Math.max(e.isApd ? 0.16 : 0.24, p + f - l * 0.0068);
       if (Math.random() < m) {
         if (i) {
@@ -142801,7 +142744,7 @@ var Wy = new L(),
             n = this.playerY + (t ? 0.98 : 1.36);
           if (!this.hasLineOfSight(n2.x, n2.y, n2.z, this.playerX, n, this.playerZ)) return;
           let r = t ? 0.82 : 1,
-            i = Math.round(o.damage * (e.isApd ? 0.4 : 0.56) * r);
+            i = Math.round(o.damage * (e.isApd ? 0.4 + z6lv * 0.03 : 0.56) * r);
           this.damagePlayer(i, e.x, e.z, e.name, e.faction, o.shortName);
         } else if (a && a.alive) {
           let t = a.y + (a.crouching ? 1 : 1.35);
@@ -142978,8 +142921,8 @@ var Wy = new L(),
         axis: l ? `x` : `z`,
         dir: u,
         endCoord: p,
-        hp: 260,
-        maxHp: 260,
+        hp: 360,
+        maxHp: 360,
         speed: 19,
         fireCooldown: 0.25,
         burstLeft: 6,
@@ -143000,7 +142943,7 @@ var Wy = new L(),
         x: d,
         z: f,
         total: 1,
-        rewardCash: 450,
+        rewardCash: 270,
         rewardRep: 75,
         timeLeft: 26,
         npcIds: [],
@@ -143008,7 +142951,7 @@ var Wy = new L(),
       }),
         this.sound.playDriveByAlert(),
         this.pushChatter(gd[this.playerGang].npcNames[0], this.playerGang, uf(`driveby`, this.playerGang)),
-        this.showBanner(`INCOMING ${t.shortName} DRIVE-BY · SHOOT THE WHIP FOR +$450`),
+        this.showBanner(`INCOMING ${t.shortName} DRIVE-BY · SHOOT THE WHIP FOR +$270`),
         this.emitHud());
     }
     spawnCreepingAmbushEvent(e) {
@@ -143041,7 +142984,7 @@ var Wy = new L(),
         x: o,
         z: s,
         total: 4,
-        rewardCash: 420,
+        rewardCash: 250,
         rewardRep: 70,
         timeLeft: 55,
         npcIds: c,
@@ -143049,7 +142992,7 @@ var Wy = new L(),
       }),
         this.sound.playEventWarning(),
         this.pushChatter(gd[this.playerGang].npcNames[1], this.playerGang, uf(`ambush`, this.playerGang)),
-        this.showBanner(`${t.shortName} FLANK SWARM · DROP ALL 4 FOR +$420`),
+        this.showBanner(`${t.shortName} FLANK SWARM · DROP ALL 4 FOR +$250`),
         this.emitHud());
     }
     spawnTurfRaidEvent(e) {
@@ -143075,7 +143018,7 @@ var Wy = new L(),
         x: o,
         z: s,
         total: 5,
-        rewardCash: 500,
+        rewardCash: 300,
         rewardRep: 85,
         timeLeft: 60,
         npcIds: c,
@@ -143084,7 +143027,7 @@ var Wy = new L(),
       }),
         this.sound.playEventWarning(),
         this.pushChatter(gd[this.playerGang].npcNames[2] ?? gd[this.playerGang].npcNames[0], this.playerGang, uf(`turfRaid`, this.playerGang)),
-        this.showBanner(`SWARM RAID ON ${a.name.toUpperCase()} · DEFEND FOR +$500`),
+        this.showBanner(`SWARM RAID ON ${a.name.toUpperCase()} · DEFEND FOR +$300`),
         this.emitHud());
     }
     damageDriveByVehicle(e, t) {
@@ -143168,7 +143111,7 @@ var Wy = new L(),
             n.smokeAccum >= 0.18 &&
               ((n.smokeAccum = 0),
               this.spawnSmokePuff(Wy.set(n.x + (Math.random() - 0.5) * 1.4, O0(n.x, n.z) + 1.35, n.z + (Math.random() - 0.5) * 1.4), 0.55, 2.3, 1.1, 2763826)),
-            n.wreckTimer <= 0 && (this.clearStreetEvent(), (this.nextStreetEventTimer = 24 + Math.random() * 12), this.emitHud()));
+            n.wreckTimer <= 0 && !z6onFoot(this, t) && (this.clearStreetEvent(), (this.nextStreetEventTimer = 24 + Math.random() * 12), this.emitHud()));
           return;
         }
         (n.flashTimer > 0 &&
@@ -143183,8 +143126,9 @@ var Wy = new L(),
         let r = Math.hypot(this.playerX - n.x, this.playerZ - n.z),
           i = n.axis === `x` ? (this.playerX - n.x) * n.dir : (this.playerZ - n.z) * n.dir,
           a = i > -28 && i < 40 && r < 65 ? 9.6 : i < -28 ? 25.5 : 19.5;
-        ((n.speed = F.damp(n.speed, a, 3.2, e)),
-          n.axis === `x` ? (n.x += n.dir * n.speed * e) : (n.z += n.dir * n.speed * e),
+        let z6t = z6spin(this, t, n, i, r, e);
+        (z6t || n.z6hop > 0 || (n.speed = F.damp(n.speed, a, 3.2, e)),
+          z6t || (n.axis === `x` ? (n.x += n.dir * n.speed * e) : (n.z += n.dir * n.speed * e)),
           this.placeVehicleOnTerrain(n.group, n.x, n.z, n.yaw),
           (t.x = n.x),
           (t.z = n.z));
@@ -143239,8 +143183,8 @@ var Wy = new L(),
                 e !== null && (r2.copy(n2).addScaledVector(i2, e), this.spawnSparks(r2, 0xffd27a, 3), (c = !0));
               }
               if ((this.spawnTracer(n2, r2, Cd.glock_switch.tracerColor, 0.07), this.sound.playGunshot(`glock_switch`, r), !c)) {
-                let t = Math.max(0.14, 0.42 - r * 0.0055) * (e ? 0.72 : 1);
-                Math.random() < t && this.damagePlayer(11, n.x, n.z, `${gd[n.faction].shortName} Drive-By`, n.faction, `G19 Switch`);
+                let t = Math.max(0.16, 0.48 - r * 0.0055) * (e ? 0.72 : 1);
+                Math.random() < t && this.damagePlayer(this.drivingVehicle ? 9 : 12, n.x, n.z, `${gd[n.faction].shortName} Drive-By`, n.faction, `G19 Switch`);
               }
             }
           }
@@ -143249,6 +143193,7 @@ var Wy = new L(),
           ? (n.dir === 1 && n.x >= n.endCoord) || (n.dir === -1 && n.x <= n.endCoord)
           : (n.dir === 1 && n.z >= n.endCoord) || (n.dir === -1 && n.z <= n.endCoord)) ||
           t.timeLeft <= 0) &&
+          !z6onFoot(this, t) &&
           (this.showBanner(`${gd[n.faction].shortName} Drive-By Peeled Off the Ave`),
           this.clearStreetEvent(),
           (this.nextStreetEventTimer = 24 + Math.random() * 14),
