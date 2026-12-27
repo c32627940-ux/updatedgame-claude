@@ -4,7 +4,7 @@ A 3D open-world crime story set in a fictional Atlanta, built with Three.js and 
 
 ## Play on Windows
 
-[Download the Windows version](https://github.com/c32627940-ux/updatedgame-claude/archive/refs/heads/windows-download.zip) (.zip, 127 MB), extract it, and open `Zone 6 ATL Trenches.exe`. Keep the `data` folder next to it. The first run unpacks the game into your user folder. The app isn't signed, so Windows may show an "unknown publisher" warning.
+[Download the Windows version](https://github.com/c32627940-ux/updatedgame-claude/archive/refs/heads/windows-download.zip) (.zip, 145 MB), extract it, and open `Zone 6 ATL Trenches.exe`. Keep the `data` folder next to it. The first run unpacks the game into your user folder. The app isn't signed, so Windows may show an "unknown publisher" warning.
 
 F11 switches between fullscreen and a window.
 
@@ -27,11 +27,10 @@ Then open the address it prints.
 | --- | --- |
 | `src/game.js` | The main game. It was recovered from a bundled build, so many names are short. |
 | `src/mods/` | Newer features: hands, prison, shops, city, guns, clothing fit, jewelry |
-| `site/` | The web page, styles, textures and navigation library |
+| `site/` | The web page, styles, textures, recorded voices and navigation library |
 | `desktop/` | The Windows app and its packaging scripts ([steps](desktop/README.md)) |
 | `tools/` | Build and test scripts |
 
 ## Known gaps
 
-- The recorded voice files (three .mp3s) are not in this repository. Without them the game shows subtitles only.
 - Frame rate has not been measured on a range of PCs.
