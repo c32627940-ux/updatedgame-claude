@@ -1,4 +1,4 @@
-Zone 6: ATL Trenches 1.0.2 for Windows
+Zone 6: ATL Trenches 1.0.3 for Windows
 
 1. Extract the whole .zip. Keep the "data" folder next to the .exe.
 2. Open "Zone 6 ATL Trenches.exe". The first run takes a moment to unpack.
