@@ -4,7 +4,7 @@ A 3D open-world crime story set in a fictional Atlanta, built with Three.js and 
 
 ## Play on Windows
 
-[Download the Windows version](https://github.com/c32627940-ux/updatedgame-claude/archive/refs/heads/windows-download.zip) (.zip, 145 MB), extract it, and open `Zone 6 ATL Trenches.exe`. Keep the `data` folder next to it. The first run unpacks the game into your user folder. The app isn't signed, so Windows may show an "unknown publisher" warning.
+[Download the Windows version](https://github.com/c32627940-ux/updatedgame-claude/archive/refs/heads/windows-download.zip) (.zip, 144 MB), extract it, and open `Zone 6 ATL Trenches.exe`. Keep the `data` folder next to it. The first run unpacks the game into your user folder. The app isn't signed, so Windows may show an "unknown publisher" warning.
 
 F11 switches between fullscreen and a window.
 
