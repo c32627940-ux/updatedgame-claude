@@ -93,3 +93,54 @@ function z6punch(G) {
 function z6punchTick(G, dt) {
   (G.meleeCooldown > 0 && (G.meleeCooldown = Math.max(0, G.meleeCooldown - dt)), G.meleeSwingTimer > 0 && (G.meleeSwingTimer = Math.max(0, G.meleeSwingTimer - dt)));
 }
+
+/* story waves: everybody spawns outside, in the open, on the street side of the shop */
+function z6waveSpot(S, at, i, n, wave, spread) {
+  let G = S.e,
+    y = N0(at.x, at.z),
+    shop = null,
+    front = null,
+    best = 16;
+  for (let s of G.map.stores) {
+    let d = Math.hypot(s.x - at.x, s.z - at.z);
+    d < best && ((best = d), (shop = s));
+  }
+  shop && (front = Math.atan2(at.z - shop.z, at.x - shop.x));
+  let used = (S.waveSpots ??= []);
+  i === 0 && (used.length = 0);
+  let arc = front === null ? Math.PI * 2 : Math.PI * 0.8,
+    want = front === null ? (i / n) * arc + wave * 1.1 : front - arc / 2 + ((i + 0.5) / n) * arc;
+  for (let r of [spread, spread * 0.85, spread * 1.15, spread * 0.7, spread * 0.55])
+    for (let k = 0; k < 15; k++) {
+      let off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.17,
+        a = want + off;
+      if (front !== null && Math.abs(a - front) > arc / 2 + 0.05) continue;
+      let x = at.x + Math.cos(a) * r,
+        z = at.z + Math.sin(a) * r,
+        u = G.resolveHorizontalCollisions(x, z, 0.7, 1.75);
+      if (Math.hypot(u.x - x, u.z - z) > 0.05 || used.some((p) => Math.hypot(p.x - x, p.z - z) < 2.2)) continue;
+      if (!G.hasLineOfSight(at.x, y + 1.6, at.z, x, N0(x, z) + 1.4, z)) continue;
+      let p = { x, z };
+      return (used.push(p), p);
+    }
+  return null;
+}
+/* while a wave is on: send other gangs' regulars home so only the wave is out there, and keep the wave coming */
+function z6waveTick(S, at) {
+  let G = S.e,
+    ids = G.activeMission.targetNpcIds;
+  for (let n of G.npcs) {
+    if (n.isMissionNpc) {
+      if (n.alive && ids.includes(n.id)) {
+        n.alertTimer < 5 && (n.alertTimer = 60);
+        Math.hypot(n.x - at.x, n.z - at.z) > 30 && ((n.targetX = G.playerX), (n.targetZ = G.playerZ));
+      }
+      continue;
+    }
+    if (n.isApd || n.isCivilian || n.isEventNpc || n.isSeated || n.faction === G.playerGang || Math.hypot(n.x - at.x, n.z - at.z) > 60) continue;
+    if (n.alive) {
+      ((n.alive = !1), (n.deadBodyTimer = 0), (n.rig.root.visible = !1), (n.rig.contactShadow.visible = !1));
+    }
+    n.respawnTimer < 9 && (n.respawnTimer = 9);
+  }
+}

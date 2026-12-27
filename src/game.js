@@ -107941,13 +107941,16 @@ var fy = {
           this.trackTargets() === 0 && this.next();
           break;
         case `defend`:
+          z6waveTick(this, this.place(e.at));
           if (this.trackTargets() > 0) break;
           ((this.waveGap -= t),
             (r.objectiveText = this.wave >= e.waves.length ? e.label : `${e.label} · wave ${this.wave + 1} of ${e.waves.length} incoming`),
             this.wave >= e.waves.length
               ? this.next()
               : this.waveGap <= 0 &&
-                (this.spawnSquads(e.waves[this.wave], !0),
+                (r.extraNpcIds.push(...r.targetNpcIds),
+                (r.targetNpcIds = []),
+                this.spawnSquads(e.waves[this.wave], !0),
                 this.wave++,
                 (this.waveGap = 4.5),
                 (r.objectiveText = `${e.label} · wave ${this.wave} of ${e.waves.length}`),
@@ -108009,7 +108012,8 @@ var fy = {
       let n = this.e,
         r = n.activeMission;
       this.bossId = null;
-      let i = 0;
+      let i = 0,
+        z6n = e.reduce((e, t) => e + t.n, 0);
       this.bossSquadTotal = 0;
       for (let a of e) {
         let e = this.place(a.at),
@@ -108018,7 +108022,7 @@ var fy = {
         for (let c = 0; c < a.n; c++, i++) {
           let c = i * 2.399 + this.wave * 1.1,
             l = (a.spread ?? 8) * (t ? 1 : 0.55 + 0.45 * ((i * 0.618) % 1)),
-            u = this.clearSpot(e.x + Math.cos(c) * l, e.z + Math.sin(c) * l, 0.7, !0),
+            u = (t && z6waveSpot(this, e, i, z6n, this.wave, l)) || this.clearSpot(e.x + Math.cos(c) * l, e.z + Math.sin(c) * l, 0.7, !0),
             d = 301 + i + this.idx * 7;
           d % 6 == 2 && d++;
           let f = n.spawnMissionNpc(o, u.x, u.z, a.boss ?? s[i % s.length], a.weapon, a.hp, `target`, d);
@@ -142257,7 +142261,8 @@ var Wy = new L(),
             }
             continue;
           }
-          if (i.isEventNpc) continue;
+          // mission targets stay down: they used to get back up ~10 s later and undo the kill count
+          if (i.isEventNpc || (i.isMissionNpc && i.missionRole !== `crew`)) continue;
           if (((i.respawnTimer -= e), i.respawnTimer <= 0)) {
             if (i.isCivilian) {
               let e = this.map.civilianWaypoints,
