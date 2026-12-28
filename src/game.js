@@ -47099,46 +47099,10 @@ function Ug(e, t, n, r, i, a) {
   let ke = new z(new B(Te.w1 * 2 - 0.12, 0.02, Te.r1 - Te.f1 - 0.12), me);
   (ke.position.set(0, Te.y1 - 0.005, (Te.f1 + Te.r1) / 2), c.add(ke));
   let Ae = _e - he * 0.42,
-    je = new z(new B(Te.w0 * 2 - 0.42, 0.18, 0.42), pe);
-  je.position.set(0, de + 0.09, Ae);
-  let Me = new z(new B(0.46, 0.12, 0.14), pe);
-  Me.position.set(ye, de + 0.2, Ae - 0.08);
-  let Ne = new z(new Bo(0.36, 0.065), ae);
-  Ne.position.set(ye, de + 0.2, Ae - 0.005);
-  let Pe = new z(new Bo(0.24, 0.12), ae);
-  Pe.position.set(0, de + 0.18, Ae + 0.02);
-  let Fe = new z(new B(0.28, 0.2, Math.min(1.35, he - 0.25)), pe);
-  Fe.position.set(0, de + 0.02, _e - 0.06);
-  let Ie = new z(new V(0.022, 0.028, 0.16, 10), T);
-  Ie.position.set(0, de + 0.16, Ae + 0.38);
-  let Le = new z(new Ho(0.032, 10, 8), S);
-  Le.position.set(0, de + 0.24, Ae + 0.38);
-  let Re = new z(new V(0.04, 0.048, 0.28, 10), S);
-  ((Re.rotation.x = Math.PI * 0.38), Re.position.set(ye, de + 0.16, Ae + 0.14));
-  let P = new R();
-  (P.position.set(ye, de + (l || p || d ? 0.21 : 0.13), Ae + 0.26), (P.rotation.x = -0.35));
-  let ze = new z(new Uo(0.16, 0.022, 10, 22), S),
-    Be = new z(new B(0.29, 0.03, 0.02), T),
-    Ve = new z(new B(0.032, 0.14, 0.02), T);
-  Ve.position.set(0, -0.075, 0);
-  let He = new z(new V(0.055, 0.055, 0.032, 12), pe);
-  ((He.rotation.x = Math.PI / 2), P.add(ze, Be, Ve, He));
-  let Ue = new z(new B(0.22, 0.055, 0.036), S);
-  (Ue.position.set(0, ge - 0.12, _e - he * 0.45), c.add(je, Me, Ne, Pe, Fe, Ie, Le, Re, P, Ue));
-  for (let e of [ye, -ye]) {
-    let t = new z(o.bucketSeatBack, M);
-    (t.position.set(e, de + 0.18, _e + 0.12), (t.rotation.x = 0.16));
-    let n = new z(new B(0.21, 0.15, 0.095), M);
-    (n.position.set(e, de + 0.46, _e + 0.17), c.add(t, n));
-  }
-  if (!d) {
-    let e = new z(new B(Te.w1 * 2 - 0.12, 0.36, 0.14), M);
-    (e.position.set(0, de + 0.16, _e + he * 0.42), (e.rotation.x = 0.18), c.add(e));
-    for (let e of [-0.44, 0.44]) {
-      let t = new z(new B(0.21, 0.12, 0.09), M);
-      (t.position.set(e, de + 0.37, _e + he * 0.44), c.add(t));
-    }
-  }
+    P = new R();
+  (P.position.set(ye, de + (l || p || d ? 0.21 : 0.17), Ae + 0.26), (P.rotation.x = -0.35), c.add(P));
+  w.userData.z6glass = !0;
+  z6cabin(c, P, { style: Se === `charger` && f ? `apd_cruiser` : Se, gold: m, paint: e, Te, de, ge, zc: _e, len: he, Ae, sx: ye });
   let We = d ? 0.9 : u || l ? 0.88 : 0.98,
     Ge = Te.f0 + (d ? 0.3 : 0.46),
     Ke = Te.w0 - 0.03;
@@ -47562,6 +47526,7 @@ function Ug(e, t, n, r, i, a) {
     frontWheelPivots: xt,
     wheelSpinGroups: St,
     steerWheel: P,
+    z6eye: Math.min(ge - 0.2, de + 0.38),
     brakeLightMat: re,
     headlightMat: te,
     headlightHalos: oe,
@@ -137500,8 +137465,8 @@ var Wy = new L(),
           this.vehicleCamYawOffset < -Math.PI && (this.vehicleCamYawOffset += Math.PI * 2),
           (this.vehicleCamPitch = F.clamp(
             this.vehicleCamPitch + e.movementY * t * 0.75,
-            this.perspective === `fps` ? -0.25 : 0.06,
-            this.perspective === `fps` ? 0.25 : 0.58,
+            this.perspective === `fps` ? -0.6 : 0.06,
+            this.perspective === `fps` ? 0.95 : 0.58,
           )),
           (this.vehicleCamLookIdle = 0));
         return;
@@ -141475,6 +141440,7 @@ var Wy = new L(),
             this.firePlayerWeapon());
     }
     updateCamera(e) {
+      this.drivingVehicle || z6cockpit(this, 0, 0, e);
       if (this.drivingVehicle) {
         let t = this.drivingVehicle,
           n = Math.min(1, Math.abs(t.curSpeed) / Math.max(1, t.maxSpeed)),
@@ -141482,8 +141448,8 @@ var Wy = new L(),
           i = t.nosActive ? 8.5 : 0,
           a = r + n * 14.5 + i + this.fovPunch;
         ((this.fovCurrent = F.damp(this.fovCurrent, a, 9, e)),
-          (Math.abs(this.camera.fov - this.fovCurrent) > 0.04 || Math.abs(this.camera.near - 0.22) > 0.005) &&
-            ((this.camera.fov = this.fovCurrent), (this.camera.near = 0.22), this.camera.updateProjectionMatrix()),
+          (Math.abs(this.camera.fov - this.fovCurrent) > 0.04 || Math.abs(this.camera.near - (this.z6seat?.in ? 0.06 : 0.22)) > 0.005) &&
+            ((this.camera.fov = this.fovCurrent), (this.camera.near = this.z6seat?.in ? 0.06 : 0.22), this.camera.updateProjectionMatrix()),
           this.postPipeline?.setAdsFactor(0));
         let o = this.megaCareer.preferences.screenShake === `off` ? 0 : this.megaCareer.preferences.screenShake === `low` ? 0.4 : 1,
           s = (Math.random() - 0.5) * this.cameraShake * o,
@@ -141492,6 +141458,7 @@ var Wy = new L(),
           this.vehicleCamLookIdle > 1.15 &&
             Math.abs(t.curSpeed) > 1.8 &&
             ((this.vehicleCamYawOffset = F.damp(this.vehicleCamYawOffset, 0, 4.2, e)), (this.vehicleCamPitch = F.damp(this.vehicleCamPitch, 0.14, 3, e))));
+        if (z6cockpit(this, s, c, e)) return;
         let l = O0(t.x, t.z),
           u = t.style === `box_truck`,
           d = t.style === `pickup`,
