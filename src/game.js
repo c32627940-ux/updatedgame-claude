@@ -110210,20 +110210,24 @@ function z6cMat(tex, o = {}) {
       uFuzz: { value: o.fuzz ?? 0.5 },
       uTee: { value: 0 },
       uRip: { value: 0 },
+      uSkin: { value: 0 },
     };
   if (o.tee) u = { ...u, uTee: { value: 1 } };
   m.userData = { __rm: !0, __sid: void 0 };
   m.z6u = u;
-  m.customProgramCacheKey = () => `z6cloth3`;
+  m.customProgramCacheKey = () => `z6cloth4`;
   m.onBeforeCompile = (e) => {
     (Object.assign(e.uniforms, u),
       (e.vertexShader =
-        `attribute vec4 aFx; varying vec4 vFx; varying vec2 vCu;
+        `attribute vec4 aFx; varying vec4 vFx; varying vec2 vCu; uniform float uSkin;
 ` +
         e.vertexShader.replace(
           `#include <begin_vertex>`,
           `#include <begin_vertex>
-vFx=aFx; vCu=uv;`,
+vFx=aFx; vCu=uv;
+if(uSkin>.5&&aFx.w>11.9&&aFx.w<15.9){ // skinny: taper to the ankle, hem sits above the shoe. aFx.xyz = leg-local, the body itself is baked
+  vec3 q=aFx.xyz; float lw=smoothstep(-.4,-.74,q.y), kn=smoothstep(-.1,-.34,q.y), sg=abs(transformed.y-q.y)<.01?1.:(aFx.w>13.9?1.:-1.);
+  transformed.x+=sg*q.x*mix(-.04*kn,-.3,lw); transformed.z-=(q.z-.024)*.3*lw; transformed.y+=.055*smoothstep(-.5,-.8,q.y); }`,
         )),
       (e.fragmentShader =
         z6cHead +
@@ -110374,7 +110378,7 @@ function z6cWear(rig, id, gang) {
         set(P, `uPat`, pw.pat ?? 0),
         set(P, `uFuzz`, pw.t === `sweat` ? 0.7 : 0.25),
         P.normalScale.setScalar(0.8));
-    (set(P, `uA`, col(pw.a)), set(P, `uB`, col(pw.b ?? pw.a)), set(P, `uC`, pw.rip === 2 ? z6L.skin : (pw.c ?? 0xffffff)), set(P, `uWear`, pw.w ?? 0.6), (P.z6u.uRip.value = pw.rip ?? 0));
+    (set(P, `uA`, col(pw.a)), set(P, `uB`, col(pw.b ?? pw.a)), set(P, `uC`, pw.rip === 2 ? z6L.skin : (pw.c ?? 0xffffff)), set(P, `uWear`, pw.w ?? 0.6), (P.z6u.uRip.value = pw.rip ?? 0), (P.z6u.uSkin.value = pw.slim ?? 0));
   }
   let roomy = pw.baggy || pw.cargo;
   (show(`pants`, roomy), show(`pantsS`, !roomy), show(`cargo`, pw.cargo));
@@ -119398,6 +119402,9 @@ var Wy = new L(),
             if (f && typeof z6acc != `undefined`) {
               let q = z6acc.sneaker(...z6lShoe(A));
               (q.position.copy(a.position), r.add(q));
+              // sock: fills the ankle when the hem sits high
+              let k = new z(new V(0.038, 0.043, 0.15, 20, 1, !0), new H({ color: 0xb9b6ae, roughness: 0.95 }));
+              (k.position.set(0, -0.325, 0.014), (k.scale.z = 1.1), (k.castShadow = !0), r.add(k));
             } else if (!Me && !u && typeof z6acc != `undefined`) {
               let q = z6acc.sneakerNpc(d ? te : A, Pe === 0xecedf0 ? 0xb8b6b0 : 0x24252b);
               (q.position.copy(a.position), q.scale.copy(a.scale), r.add(q));
