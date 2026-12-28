@@ -136635,7 +136635,7 @@ var Wy = new L(),
         });
       }
       let i = this.map.civilianWaypoints;
-      for (let e = 0; e < 15; e++) {
+      for (let e = 0; e < z6crowdN(this); e++) {
         let t = `civ_${e}`,
           n = _2(
             `civilian`,
@@ -140238,6 +140238,7 @@ var Wy = new L(),
         }
         z6traffic(this, n, e);
       }
+      z6crowd(this, e);
       z6carPeople(this, e);
       z6backup(this, e);
       z6signalTick(this, e);
@@ -142111,16 +142112,17 @@ var Wy = new L(),
                   i.aiThinkTimer = 4.5 + Math.random() * 5;
                   let e = this.map.civilianWaypoints,
                     t = e[Math.floor(Math.random() * e.length)];
-                  ((i.targetX = t.x + (Math.random() - 0.5) * 4), (i.targetZ = t.z + (Math.random() - 0.5) * 4));
+                  i.z6n || ((i.targetX = t.x + (Math.random() - 0.5) * 4), (i.targetZ = t.z + (Math.random() - 0.5) * 4));
                 }
               } else {
                 i.aiThinkTimer = 4.5 + Math.random() * 5;
                 let e = this.map.civilianWaypoints,
                   t = e[Math.floor(Math.random() * e.length)];
-                ((i.targetX = t.x + (Math.random() - 0.5) * 4), (i.targetZ = t.z + (Math.random() - 0.5) * 4));
+                i.z6n || ((i.targetX = t.x + (Math.random() - 0.5) * 4), (i.targetZ = t.z + (Math.random() - 0.5) * 4));
               }
             }
             if (i.socialState === `stroll`) {
+              z6stroll(this, i, e);
               let t = i.targetX - i.x,
                 r = i.targetZ - i.z,
                 l = Math.hypot(t, r);
@@ -143828,19 +143830,17 @@ var Wy = new L(),
                 ((i.targetX = t.x + (Math.random() - 0.5) * 2), (i.targetY = t.y), (i.targetZ = t.z + (Math.random() - 0.5) * 2));
               }
             }
-            let t = i.targetX - i.x,
-              n = i.targetZ - i.z,
+            let t = z6pBridge(i)[0] - i.x,
+              n = z6pBridge(i)[1] - i.z,
               r = Math.hypot(t, n);
             r > 0.9 && ((m = t / r), (h = n / r), (i.yaw = this.dampAngle(i.yaw, Math.atan2(-m, -h), 7, e)));
           }
         }
         let _ = Math.hypot(m, h) > 0.05;
         if (_) {
-          let t = this.resolveHorizontalCollisions(i.x + m * g * e, i.z + h * g * e, 0.38, i.y + 1.68, !1, i.y);
-          ((i.x = t.x), (i.z = t.z));
-          let n = R_(this.prison.surfaces, i.x, i.z, i.y);
-          (Math.abs(n - i.y) < 1 && (i.y = F.damp(i.y, n, 20, e)), (i.walkPhase += e * (g > 3.5 ? 11.2 : 7.2)));
+          (z6pFoot(this, i, m * g * e, h * g * e, e), (i.walkPhase += e * (g > 3.5 ? 11.2 : 7.2)));
         }
+        z6pFall(this, i, e);
         if (
           (i.rig.root.position.set(i.x, i.y, i.z),
           (i.rig.root.rotation.y = i.yaw),
@@ -143969,19 +143969,18 @@ var Wy = new L(),
                 ((r.targetX = t.x + (Math.random() - 0.5) * 2.2), (r.targetY = t.y), (r.targetZ = t.z + (Math.random() - 0.5) * 2.2));
               }
             }
-            let t = r.targetX - r.x,
-              n = r.targetZ - r.z,
+            let z6q = z6pBridge(r),
+              t = z6q[0] - r.x,
+              n = z6q[1] - r.z,
               i = Math.hypot(t, n);
             i > 0.9 && ((c = t / i), (l = n / i), (r.yaw = this.dampAngle(r.yaw, Math.atan2(-c, -l), 7, e)));
           }
         }
         let d = Math.hypot(c, l) > 0.05;
         if (d) {
-          let t = this.resolveHorizontalCollisions(r.x + c * u * e, r.z + l * u * e, 0.38, r.y + 1.68, !1, r.y);
-          ((r.x = t.x), (r.z = t.z));
-          let n = R_(this.prison.surfaces, r.x, r.z, r.y);
-          (Math.abs(n - r.y) < 1 && (r.y = F.damp(r.y, n, 20, e)), (r.walkPhase += e * (u > 3.5 ? 11.5 : 7.5)));
+          (z6pFoot(this, r, c * u * e, l * u * e, e), (r.walkPhase += e * (u > 3.5 ? 11.5 : 7.5)));
         }
+        z6pFall(this, r, e);
         if (
           (r.rig.root.position.set(r.x, r.y, r.z),
           (r.rig.root.rotation.y = r.yaw),
