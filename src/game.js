@@ -117959,8 +117959,10 @@ var z6pDay = [
 ];
 function z6pStart(G) {
   G.z6p = {
-    i: Math.floor(Math.random() * 4),
-    t: 50,
+    i: 0,
+    ph: 0,
+    day: 1,
+    t: 40,
     cut: 0,
     spoon: 0,
     rope: 0,
@@ -117993,7 +117995,10 @@ function z6pPick(G, r) {
 }
 /* returns the direction to walk, or null to let the old tier-two wandering run */
 function z6pGoal(G, r, dt) {
-  if (r.y > 1 || !G.z6p) return null;
+  if (!G.z6p) return null;
+  // locked in for the night
+  if (G.z6p.ph === 5 && r.badgeNumber === void 0) return ((r.z6at = r.z6s === r.z6bed), (r.yaw = G.dampAngle(r.yaw, r.z6bed?.yaw ?? r.yaw, 8, dt)), [0, 0]);
+  if (r.y > 1) return null;
   if (r.z6t === void 0 && r.badgeNumber !== void 0) {
     r.z6t = 0;
   }
@@ -118100,17 +118105,11 @@ function z6pPose(G, r, dt) {
 function z6pTick(G, dt) {
   let S = G.z6p;
   if (!S) return;
-  S.t -= dt;
-  if (S.t <= 0) {
-    ((S.i = (S.i + 1) % 4), (S.t = 55));
-    let [n, w] = z6pDay[S.i];
-    G.showBanner(`${n.toUpperCase()} · HEAD TO ${w.toUpperCase()} FOR EXTRA TIME OFF`);
-    for (let r of G.inmates) r.z6s && r.z6s.room !== w && Math.random() < 0.6 && (r.z6t = Math.random() * 8);
-  }
+  ((S.t -= dt), z6pDays(G, dt));
   for (let k in S.cd) S.cd[k] = Math.max(0, S.cd[k] - dt);
   // one scuffle every few minutes, between two people who are not you
   S.scuffle -= dt;
-  if (S.scuffle <= 0) {
+  if (S.scuffle <= 0 && S.ph < 4) {
     S.scuffle = 170 + Math.random() * 120;
     let l = G.inmates.filter((r) => r.alive && r.y < 1);
     for (let a of l) {
@@ -118125,7 +118124,7 @@ function z6pTick(G, dt) {
     k = 1 - Math.exp(-3 * dt),
     day = G.timeOfDay === `midnight` ? 0.12 : G.timeOfDay === `dusk` ? 0.6 : 2.1;
   G.sunLight.intensity += ((yard ? day : 0.25) - G.sunLight.intensity) * k;
-  G.hemiLight.intensity += ((yard ? 0.8 : 1.05) - G.hemiLight.intensity) * k;
+  G.hemiLight.intensity += ((yard ? 0.8 : S.ph === 5 ? 0.34 : 1.05) - G.hemiLight.intensity) * k;
   if (S.lap) {
     let L0 = S.lap;
     L0.t -= dt;
@@ -118187,7 +118186,8 @@ function z6pPrompt(G, s) {
   let S = G.z6p,
     sub = s.sublabel,
     c = S?.cd[s.act] ?? 0;
-  if (S) {
+  if (S && s.act === `sleep`) sub = S.ph === 5 ? `Sleep until morning` : S.ph === 4 ? `Turn in for the night` : `Lights out is at 10:00 PM`;
+  else if (S) {
     if ([`spoon`, `rope`, `cutters`].includes(s.act)) sub = S[s.act] ? `Already got it` : z6pSeen(G) ? `A guard can see you` : `Coast is clear`;
     else if (s.act === `fence`) {
       let n = S.spoon + S.rope + S.cutters;
@@ -118202,6 +118202,7 @@ function z6pUse(G, id) {
   let s = G.prison.stations.find((q) => q.id === id),
     S = G.z6p;
   if (!s || !S || z6Mini.on) return;
+  if (s.act === `sleep`) return z6pSleep(G);
   let a = s.act,
     no = (t) => {
       (G.sound.playEmptyClick(), G.showBanner(t));
@@ -118396,7 +118397,8 @@ function z6pHud(G) {
       document.body.appendChild(h));
   }
   let S = G.z6p,
-    [n, w] = z6pDay[S.i],
+    [n, w] = S.ph === 5 ? [`Lights Out`, `sleep in your bunk`] : S.ph === 4 ? [`Lockup`, `cell ` + (S.cell ? z6pName(S.cell) : ``)] : z6pDay[S.i],
+    ck = `Day ${S.day} · ${z6pClock(S)}`,
     tl = [
       [`spoon`, `Spoon`],
       [`rope`, `Rope`],
@@ -118404,13 +118406,14 @@ function z6pHud(G) {
     ]
       .map(([k, l]) => `<span style="color:${S[k] ? `#86efac` : `#7d8796`}">${l}</span>`)
       .join(` `),
-    q = (z6pRoom(G.playerX, G.playerZ) ?? `Cellblock`) + n + Math.ceil(S.t) + Math.round(S.cut) + tl + (S.lap ? Math.ceil(S.lap.t) : ``);
+    q = (z6pRoom(G.playerX, G.playerZ) ?? `Cellblock`) + n + ck + Math.ceil(S.t) + Math.round(S.cut) + tl + (S.lap ? Math.ceil(S.lap.t) : ``);
   h.style.display = `flex`;
   if (S.q === q) return;
   S.q = q;
-  h.innerHTML = `<b style="color:#facc15">${n} ${Math.floor(S.t / 60)}:${String(Math.ceil(S.t) % 60).padStart(2, `0`)}</b><span>Go to ${w}</span><span style="color:#93c5fd">Time off ${Math.round(S.cut)}s</span><span>Breakout: ${tl}</span>${S.lap ? `<b style="color:#fdba74">Track ${Math.ceil(S.lap.t)}s</b>` : ``}`;
+  h.innerHTML = `<b style="color:#fff">${ck}</b><b style="color:#facc15">${n} ${Math.floor(S.t / 60)}:${String(Math.ceil(S.t) % 60).padStart(2, `0`)}</b><span>${S.ph === 5 ? `Doors locked · ` : `Go to `}${w}</span><span style="color:#93c5fd">Time off ${z6pLeft(S.cut)}</span><span>Breakout: ${tl}</span>${S.lap ? `<b style="color:#fdba74">Track ${Math.ceil(S.lap.t)}s</b>` : ``}`;
 }
 function z6pEnd(G) {
+  z6pDaysEnd(G);
   G.z6p?.lap && z6pEndLap(G);
   G.z6p = null;
   let h = document.getElementById(`z6p`);
@@ -132471,7 +132474,7 @@ var Wy = new L(),
           }));
         for (let [t, n] of [-5.4, 5.4].entries()) {
           (C(n, 0.45, -13.6, 1.35, 0.78, 0.85, te, !0), C(n - 0.2, 0.94, -13.6, 0.52, 0.22, 0.56, ne, !1), C(n + 0.26, 0.92, -13.6, 0.46, 0.18, 0.52, ne, !1));
-          let r = I_(`WORK DUTY`, `SHAVE -12s + $25 [F]`, `#facc15`, `#17191f`),
+          let r = I_(`WORK DUTY`, `SHAVE -1h + $25 [F]`, `#facc15`, `#17191f`),
             i = new z(new Bo(1.6, 0.54), new hi({ map: r }));
           (i.position.set(600 + n, 1.85, -15.88),
             e.add(i),
@@ -138219,7 +138222,7 @@ var Wy = new L(),
       }
     }
     showBanner(e) {
-      ((this.bannerMessage = e), (this.bannerTimer = 3.4));
+      ((this.bannerMessage = this.inPrison ? z6pHours(e) : e), (this.bannerTimer = 3.4));
     }
     getTracerMat(e) {
       let t = this.tracerMats.get(e);
@@ -139107,7 +139110,7 @@ var Wy = new L(),
           }
           if (this.playerRespawnTimer <= 0) {
             ((this.phase = `playing`), (this.slowMoBlend = 0));
-            let e = this.prison.playerSpawns[0];
+            let e = this.z6p?.cell ? { ...this.prison.playerSpawns[0], x: z6pX + this.z6p.cell.o * 19.1, y: 0, z: this.z6p.cell.u } : this.prison.playerSpawns[0];
             ((this.playerX = e.x),
               (this.playerY = e.y),
               (this.playerZ = e.z),
@@ -139813,7 +139816,7 @@ var Wy = new L(),
                             ? `Suspended During Lockdown`
                             : this.prisonWorkCooldown > 0
                               ? `Next shift in ${Math.ceil(this.prisonWorkCooldown)}s`
-                              : `-12s Sentence · +$25 Bank Pay`,
+                              : `-1h Sentence · +$25 Bank Pay`,
                       }
                     : {
                         kind: `prison_meal`,
@@ -139834,7 +139837,7 @@ var Wy = new L(),
           Math.abs(this.playerY) < 0.4 &&
           Math.abs(this.playerX - 600) < 22 &&
           Math.abs(this.playerZ) < 2.4 &&
-          (i = { kind: `prison_workout`, label: `Cellblock Push-Ups`, sublabel: `-8s Good Behavior & Strength Buff` });
+          (i = { kind: `prison_workout`, label: `Cellblock Push-Ups`, sublabel: `-1h Good Behavior & Strength Buff` });
       } else {
         let e = this.getMissionNearbyPrompt();
         if (
@@ -143300,7 +143303,7 @@ var Wy = new L(),
       let t = this.bodiesThisLife,
         n = this.activeEmote === `hands_up`,
         r = 30 + t * 20 + this.crimesCopAssaults * 12 + this.crimesCarjackings * 14,
-        i = Math.max(45, Math.min(420, Math.round((r + 30) * (n ? 0.65 : 1)))),
+        i = z6pTerm(Math.max(45, Math.min(420, Math.round((r + 30) * (n ? 0.65 : 1))))),
         a = `Disorderly Conduct`;
       (this.crimesHomicides > 0 && this.crimesCopAssaults > 0
         ? (a = `Homicide & Assault on APD`)
@@ -143402,7 +143405,7 @@ var Wy = new L(),
         this.syncWeaponVisibility());
       let l = n && e === `arrested` ? `SURRENDERED TO APD` : e === `arrested` ? `ARRESTED BY APD` : `TAKEN DOWN BY APD`,
         u = e === `killed_by_police` ? (o ? ` · GUNS CONFISCATED · CASH KEPT` : ` · CASH KEPT`) : s > 0 ? ` · -$${s} SEIZED` : n ? ` · -35% TIME` : ``;
-      ((this.bustedNotice = `${l} · ${a.toUpperCase()} (${i}s${u})`),
+      ((this.bustedNotice = `${l} · ${a.toUpperCase()} (${z6pLeft(i)}${u})`),
         (this.bustedNoticeTimer = 5.4),
         this.showBanner(`RICE STREET JAIL · BAIL $${this.prisonBailCost} AT PAYPHONE · LAUNDRY DETAIL CUTS TIME`),
         this.pushChatter(`Fulton CO Guard`, `apd`, uf(`guardBooked`, this.playerGang)),
@@ -149736,7 +149739,7 @@ function a4({
                                     G.jsx(`div`, { className: `text-xs font-bold text-white`, children: `Call Defense Attorney` }),
                                     G.jsx(`div`, {
                                       className: `text-[11px] text-zinc-400`,
-                                      children: e.inPrison ? `File bail motion · -30s sentence (Stash Bank)` : `Drop ATL Heat & call off APD units`,
+                                      children: e.inPrison ? `File bail motion · -3h sentence (Stash Bank)` : `Drop ATL Heat & call off APD units`,
                                     }),
                                   ],
                                 }),
@@ -149983,7 +149986,7 @@ function a4({
                                     G.jsx(`div`, { className: `text-xs font-bold text-white`, children: `Attorney Vance` }),
                                     G.jsx(`div`, {
                                       className: `text-[11px] text-zinc-400`,
-                                      children: e.inPrison ? `File bail motion · -30s sentence` : `Clear ATL Heat & call off APD`,
+                                      children: e.inPrison ? `File bail motion · -3h sentence` : `Clear ATL Heat & call off APD`,
                                     }),
                                   ],
                                 }),
@@ -151539,10 +151542,10 @@ function d4({ hud: e, onSelectEmote: t, onToggleMask: n, onToggleFlashlight: r, 
       { id: `smoke`, keyNum: `3`, label: `Smoke Blunt`, desc: `Light a Backwood · puff & exhale smoke` },
       { id: `drink`, keyNum: `4`, label: `Sip Double-Cup`, desc: `Sip purple lean · restores thirst & stamina` },
       { id: `lay`, keyNum: `5`, label: `Lay Down`, desc: `Kick back flat on the block & chill` },
-      { id: `hands_up`, keyNum: `6`, label: `Hands Up / Surrender`, desc: `Raise open palms · -15s APD sentence cut` },
+      { id: `hands_up`, keyNum: `6`, label: `Hands Up / Surrender`, desc: `Raise open palms · -2h APD sentence cut` },
       { id: `flex_cash`, keyNum: `7`, label: `Flex Cash & Watch`, desc: `Fan $100 bills & flash the gold watch` },
       { id: `chill`, keyNum: `8`, label: `Chill Cross-Arms`, desc: `Posted stance · faster stamina & heat drop` },
-      { id: `pushups`, keyNum: `9`, label: `Push-Ups Workout`, desc: `Floor reps · 60s buff & -8s jail time` },
+      { id: `pushups`, keyNum: `9`, label: `Push-Ups Workout`, desc: `Floor reps · 60s buff & -1h jail time` },
       { id: `flex_chain`, keyNum: `•`, label: `Chain Check`, desc: `Flash your iced-out Cuban & bustdown links` },
       { id: `money_phone`, keyNum: `•`, label: `Money Phone Flex`, desc: `Hold a crisp bankroll stack to your ear` },
       { id: `daps`, keyNum: `•`, label: `Throw Daps`, desc: `Salute the homies & show block respect` },
@@ -155216,7 +155219,7 @@ function P4({
                   className: `text-[10px] uppercase tracking-wider text-orange-300`,
                   children: e.prisonGoodBehavior ? `Sentence · 1.25x` : `Sentence`,
                 }),
-                G.jsx(`span`, { className: `font-mono-num text-lg font-bold text-white leading-tight`, children: O4(e.prisonTimeLeft) }),
+                G.jsx(`span`, { className: `font-mono-num text-lg font-bold text-white leading-tight`, children: z6pLeft(e.prisonTimeLeft) }),
               ],
             }),
             G.jsx(`span`, { className: `w-px h-6 bg-white/15` }),
@@ -156407,7 +156410,7 @@ function P4({
                             children: [
                               `Time Left`,
                               ` `,
-                              G.jsx(`strong`, { className: `font-mono-num text-base text-orange-400 ml-1`, children: O4(e.prisonTimeLeft) }),
+                              G.jsx(`strong`, { className: `font-mono-num text-base text-orange-400 ml-1`, children: z6pLeft(e.prisonTimeLeft) }),
                             ],
                           }),
                           G.jsx(`span`, { className: `w-px h-4 bg-white/15` }),

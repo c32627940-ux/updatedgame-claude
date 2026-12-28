@@ -5,7 +5,7 @@ var z6J = (() => {
     rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646,
     pick = (l) => l[Math.floor(rnd() * l.length)],
     clamp = (v, a, b) => (v < a ? a : v > b ? b : v),
-    U = { uLock: { value: 0 }, uSkyC: { value: null }, uNightL: { value: 1 } },
+    U = { uLock: { value: 0 }, uDim: { value: 1 }, uSkyC: { value: null }, uNightL: { value: 1 } },
     Zc = `hall`,
     B0 = {},
     occ = [],
@@ -885,7 +885,7 @@ var z6J = (() => {
   /* ---------- materials ---------- */
   const NOISE = `
   varying vec3 vT; varying vec4 vB; varying vec3 vJW; varying vec3 vJN; varying vec3 vJD;
-  uniform float uLock, uNightL; uniform vec3 uSkyC;
+  uniform float uLock, uNightL, uDim; uniform vec3 uSkyC;
   float jh(vec2 p){ p = fract(p * vec2(127.1, 311.7)); p += dot(p, p + 34.12); return fract(p.x * p.y); }
   float jn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(jh(i), jh(i + vec2(1, 0)), f.x), mix(jh(i + vec2(0, 1)), jh(i + vec2(1, 1)), f.x), f.y); }
@@ -986,7 +986,7 @@ var z6J = (() => {
     m.userData.__rm = !0;
     m.customProgramCacheKey = () => `z6jail_` + key;
     m.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uLock: U.uLock, uSkyC: U.uSkyC, uNightL: U.uNightL });
+      Object.assign(s.uniforms, { uLock: U.uLock, uDim: U.uDim, uSkyC: U.uSkyC, uNightL: U.uNightL });
       s.vertexShader =
         `attribute vec3 aT; attribute vec4 aB; attribute vec3 aD; varying vec3 vT; varying vec4 vB; varying vec3 vJW; varying vec3 vJN; varying vec3 vJD;\n` +
         s.vertexShader.replace(`#include <worldpos_vertex>`, `#include <worldpos_vertex>\n vT = aT * aT; vB = aB; vJW = position; vJN = normal; vJD = aD;`);
@@ -1016,7 +1016,7 @@ var z6J = (() => {
           vec3 jD = normalize(vJD + vec3(0.0, 1e-4, 0.0)), jDv = normalize((viewMatrix * vec4(jD, 0.0)).xyz);
           float jk = clamp(dot(normal, jDv) / max(dot(normalize(vJN), jD), 0.22), 0.0, 1.8);
           vec3 jL = vB.rgb * vB.rgb * 4.0 * 6.0;
-          jL *= mix(vec3(1.0), vec3(1.0, 0.3, 0.24), uLock * 0.75);
+          jL *= mix(vec3(1.0), vec3(1.0, 0.3, 0.24), uLock * 0.75) * mix(vec3(0.55, 0.75, 1.15), vec3(1.0), uDim) * uDim;
           vec3 jE = jL * mix(1.0, jk, 0.8) * mix(1.0, uNightL * 0.75, jOut) + uSkyC * vB.a * (0.65 + 0.35 * normal.y * 0.0 + 0.35 * clamp(vJN.y, 0.0, 1.0));
           ${ch}
           { IncidentLight jl; jl.direction = jDv; jl.visible = true; jl.color = jL * mix(1.0, uNightL * 0.75, jOut);
@@ -1080,9 +1080,9 @@ var z6J = (() => {
     let em = new hi({ color: 0xffffff });
     ((em.customProgramCacheKey = () => `z6jail_em`),
       (em.onBeforeCompile = (s) => {
-        s.uniforms.uLock = U.uLock;
+        ((s.uniforms.uLock = U.uLock), (s.uniforms.uDim = U.uDim));
         s.vertexShader = `attribute vec3 aT; varying vec3 vT;\n` + s.vertexShader.replace(`#include <begin_vertex>`, `#include <begin_vertex>\n vT = aT * aT;`);
-        s.fragmentShader = `varying vec3 vT; uniform float uLock;\n` + s.fragmentShader.replace(`#include <map_fragment>`, `diffuseColor.rgb = vT * 2.1 * mix(vec3(1.0), vec3(1.0, 0.3, 0.22), uLock * 0.75);`);
+        s.fragmentShader = `varying vec3 vT; uniform float uLock, uDim;\n` + s.fragmentShader.replace(`#include <map_fragment>`, `diffuseColor.rgb = vT * 2.1 * mix(vec3(1.0), vec3(1.0, 0.3, 0.22), uLock * 0.75) * uDim;`);
       }));
     let glow = new hi({ map: cv });
     mats = {
@@ -1424,9 +1424,7 @@ var z6J = (() => {
       for (let e of [a, c]) bx(`paint`, F0, v + P / 2, e, 0.07, P, 0.07, bar, { b: 0.012 });
     }
     (bx(`paint`, F0, v + 3.18, u, 0.16, 0.36, 6, bar, { b: 0.015 }), bx(`steel`, F0 + o * 0.12, v + 3.02, u + 0.95, 0.05, 0.09, 4.1, 0x7e8588, { b: 0.01 }), bx(`steel`, F0 + o * 0.12, v + 0.008, u + 0.95, 0.06, 0.014, 4.0, 0x6e7477, { b: 0.004 }));
-    grid(F0 + o * 0.12, u + 0.98, u + 2.92, 0.05, 2.95);
-    for (let z0 of [u + 0.98, u + 2.92]) bx(`paint`, F0 + o * 0.12, v + 1.5, z0, 0.045, 2.92, 0.06, 0x59646a, { b: 0.01 });
-    for (let z0 of [u + 1.4, u + 2.5]) (cy(`steel`, F0 + o * 0.12, v + 3.04, z0, 0.045, 0.045, 0.02, 0xa9afb1, { rz: Math.PI / 2, seg: 12 }), bx(`paint`, F0 + o * 0.12, v + 2.98, z0, 0.02, 0.1, 0.05, bar));
+    // the sliding doors themselves are live now: 31_jaildays.js
     // lock box + food slot
     (bx(`paint`, F0 - o * 0.01, v + 1.12, u + 1.13, 0.1, 0.34, 0.2, 0x3e474b, { b: 0.012 }),
       cy(`steel`, F0 - o * 0.065, v + 1.17, u + 1.13, 0.028, 0.028, 0.014, 0xc9ced0, { rz: Math.PI / 2, seg: 12 }),
