@@ -117997,8 +117997,8 @@ function z6pPick(G, r) {
 function z6pGoal(G, r, dt) {
   if (!G.z6p) return null;
   // locked in for the night
-  if (G.z6p.ph === 5 && r.badgeNumber === void 0) return ((r.z6at = r.z6s === r.z6bed), (r.yaw = G.dampAngle(r.yaw, r.z6bed?.yaw ?? r.yaw, 8, dt)), [0, 0]);
-  if (r.y > 1) return null;
+  if ((G.z6p.ph === 5 || G.z6p.ld?.locked) && r.badgeNumber === void 0) return ((r.z6at = r.z6s === r.z6bed), (r.yaw = G.dampAngle(r.yaw, r.z6bed?.yaw ?? r.yaw, 8, dt)), [0, 0]);
+  if (r.y > 1 && !(G.z6p.ld && r.z6bed && r.z6s === r.z6bed)) return null;
   if (r.z6t === void 0 && r.badgeNumber !== void 0) {
     r.z6t = 0;
   }
@@ -139111,7 +139111,7 @@ var Wy = new L(),
           }
           if (this.playerRespawnTimer <= 0) {
             ((this.phase = `playing`), (this.slowMoBlend = 0));
-            let e = this.z6p?.cell ? { ...this.prison.playerSpawns[0], x: z6pX + this.z6p.cell.o * 19.1, y: 0, z: this.z6p.cell.u } : this.prison.playerSpawns[0];
+            let e = this.z6p?.cell ? { ...this.prison.playerSpawns[0], x: z6pX + this.z6p.cell.o * 19.1, y: 0, z: this.z6p.cell.u, yaw: (this.z6p.cell.o * Math.PI) / 2 } : this.prison.playerSpawns[0];
             ((this.playerX = e.x),
               (this.playerY = e.y),
               (this.playerZ = e.z),
@@ -143516,6 +143516,7 @@ var Wy = new L(),
       let r = this.prisonRegime === `lockdown`;
       ((this.prisonRegime = `lockdown`),
         (this.prisonLockdownTimer = Math.max(this.prisonLockdownTimer, e)),
+        this.z6p && (this.z6p.mad = 2.5),
         this.prisonInfractions++,
         (this.prisonGuardsAlert = !0),
         n > 0 && (this.prisonTimeLeft += n));
@@ -143767,7 +143768,7 @@ var Wy = new L(),
                 ((i.warnedContrabandTimer = 8),
                 this.pushChatter(i.name, `apd`, uf(`guardShank`, this.playerGang)),
                 this.showBanner(`CO SPOTTED YOUR SHANK · SWITCH TO FISTS [1] OR RUN!`)))
-            : u && (this.prisonRegime === `lockdown` || i.alertTimer > 0) && (d = !0),
+            : u && !z6pCalm(this) && (this.prisonRegime === `lockdown` || i.alertTimer > 0) && (d = !0),
           !d)
         ) {
           let e = 169;
@@ -143961,7 +143962,7 @@ var Wy = new L(),
           }
         } else {
           let z6g = z6pGoal(this, r, e);
-          if (z6g) ((c = z6g[0]), (l = z6g[1]), (u = 2));
+          if (z6g) ((c = z6g[0]), (l = z6g[1]), (u = this.z6p.ld && r.z6path ? 4.4 : 2));
           else {
             if (((r.aiThinkTimer -= e), r.aiThinkTimer <= 0)) {
               r.aiThinkTimer = 2.6 + Math.random() * 3.2;
