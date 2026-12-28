@@ -45644,9 +45644,9 @@ function Eg(e, t, n, r, i, a, o = !1, s = !1, c = !1, l, u = `matte_black`) {
   tan && (f = z6tan(f));
   if (e === `glock_switch`) {
     let e = new z(U.glockFrame, f.darkPolymer),
-      t = new z(U.curvedTrigger, tan ? f.redTrig : f.darkPolymer);
+      t = new z(tan ? U.beveledBox(0.0058, 0.0235, 0.0052, 8e-4) : U.curvedTrigger, tan ? f.redTrig : f.darkPolymer);
     t.position.set(0, -0.009, -0.048);
-    let r = new z(U.beveledBox(0.0022, 0.011, 0.0045, 5e-4), f.gunMetal);
+    let r = new z(U.beveledBox(0.0022, 0.011, 0.0045, 5e-4), tan ? f.redTrig : f.gunMetal);
     r.position.set(0, -0.009, -0.051);
     let i = new z(U.beveledBox(0.0038, 0.006, 0.024, 0.001), f.gunMetal);
     i.position.set(-0.016, 0.025, -0.016);
@@ -45773,7 +45773,7 @@ function Eg(e, t, n, r, i, a, o = !1, s = !1, c = !1, l, u = `matte_black`) {
     let Ce = new z(U.glockMagwell, f.darkPolymer);
     (Ce.position.set(0, -0.116, 0.0015), xe.add(Se, Ce));
     for (let e of [-0.0144, 0.0144]) {
-      let t = new z(U.beveledBox(0.0026, 0.082, 0.036, 8e-4), f.gunMetal);
+      let t = new z(U.beveledBox(0.0026, 0.082, 0.036, 8e-4), tan ? f.darkPolymer : f.gunMetal);
       (t.position.set(e, -0.062, 0.002), xe.add(t));
     }
     for (let e of n === `apd` || tan
@@ -45814,7 +45814,8 @@ function Eg(e, t, n, r, i, a, o = !1, s = !1, c = !1, l, u = `matte_black`) {
     (xe.add(we),
       d.add(xe),
       (ie = we),
-      (D = w ? -0.346 : -0.188),
+      tan && z617x(d, g, xe, f),
+      (D = (w ? -0.346 : -0.188) - (tan ? z6xS : 0)),
       (O = 0.049),
       (ee = C ? 0.08 : 0.072),
       (k = C ? -0.32 : -0.29),
@@ -49770,7 +49771,9 @@ var H_ = [`OFF`, `87.9 ZONE 6 FM`, `94.5 EASTSIDE PHONK`, `101.3 PEACHTREE LO-FI
       this.ctx && this.bedBus && this.bedBus.gain.setTargetAtTime(e ? 0.38 : 1, this.ctx.currentTime, e ? 0.06 : 0.35);
     }
     playGunshot(e, t = 0) {
-      e === `glock17x` && (e = `glock_switch`);
+      // the 17X shares the 9mm voice but fires deeper, with a longer slide and tail
+      let z6x = e === `glock17x`;
+      z6x && (e = `glock_switch`);
       if (this.muted || !this.ctx || !this.sfxBus || !this.noiseBuffer || this.ctx.state !== `running`) return;
       let n = this.ctx.currentTime;
       if (t > 1.5) {
@@ -49863,7 +49866,7 @@ var H_ = [`OFF`, `87.9 ZONE 6 FM`, `94.5 EASTSIDE PHONK`, `101.3 PEACHTREE LO-FI
         ((this.switchBurstCount = e < 0.12 ? this.switchBurstCount + 1 : 0), (this.lastSwitchShotTime = n));
         let a = this.switchBurstCount > 0 ? 0.82 : 1;
         i.gain.value = r * (t > 1 ? 0.52 : 0.72) * a;
-        let o = 0.95 + Math.random() * 0.1,
+        let o = (0.95 + Math.random() * 0.1) * (z6x ? 0.78 : 1),
           s = this.ctx.createWaveShaper();
         (this.punchSatCurve && (s.curve = this.punchSatCurve), (s.oversample = `2x`), s.connect(i));
         let c = this.ctx.createOscillator(),
@@ -49871,14 +49874,14 @@ var H_ = [`OFF`, `87.9 ZONE 6 FM`, `94.5 EASTSIDE PHONK`, `101.3 PEACHTREE LO-FI
         ((c.type = `triangle`),
           c.frequency.setValueAtTime(235 * o, n),
           c.frequency.exponentialRampToValueAtTime(76, n + 0.02),
-          c.frequency.exponentialRampToValueAtTime(52, n + 0.042),
+          c.frequency.exponentialRampToValueAtTime(z6x ? 40 : 52, n + (z6x ? 0.075 : 0.042)),
           l.gain.setValueAtTime(1e-4, n),
           l.gain.linearRampToValueAtTime(0.62, n + 0.002),
-          l.gain.exponentialRampToValueAtTime(8e-4, n + 0.046),
+          l.gain.exponentialRampToValueAtTime(8e-4, n + (z6x ? 0.085 : 0.046)),
           c.connect(l),
           l.connect(i),
           c.start(n),
-          c.stop(n + 0.05));
+          c.stop(n + (z6x ? 0.09 : 0.05)));
         let u = this.ctx.createBufferSource();
         u.buffer = this.noiseBuffer;
         let d = this.ctx.createBiquadFilter();
@@ -49886,11 +49889,11 @@ var H_ = [`OFF`, `87.9 ZONE 6 FM`, `94.5 EASTSIDE PHONK`, `101.3 PEACHTREE LO-FI
         let f = this.ctx.createGain();
         (f.gain.setValueAtTime(1e-4, n),
           f.gain.linearRampToValueAtTime(0.78, n + 0.0018),
-          f.gain.exponentialRampToValueAtTime(8e-4, n + 0.054),
+          f.gain.exponentialRampToValueAtTime(8e-4, n + (z6x ? 0.092 : 0.054)),
           u.connect(d),
           d.connect(f),
           f.connect(s),
-          u.start(n, Math.random() * 0.75, 0.062));
+          u.start(n, Math.random() * 0.75, z6x ? 0.1 : 0.062));
         let p = this.ctx.createBufferSource();
         p.buffer = this.noiseBuffer;
         let m = this.ctx.createBiquadFilter();
@@ -49937,7 +49940,7 @@ var H_ = [`OFF`, `87.9 ZONE 6 FM`, `94.5 EASTSIDE PHONK`, `101.3 PEACHTREE LO-FI
           let t = this.ctx.createBiquadFilter();
           ((t.type = `bandpass`), (t.frequency.value = 620), (t.Q.value = 0.75));
           let r = this.ctx.createGain(),
-            a = this.switchBurstCount === 0 ? 0.22 : 0.14;
+            a = (this.switchBurstCount === 0 ? 0.22 : 0.14) * (z6x ? 1.5 : 1);
           (r.gain.setValueAtTime(1e-4, n + 0.036),
             r.gain.linearRampToValueAtTime(a, n + 0.058),
             r.gain.exponentialRampToValueAtTime(8e-4, n + 0.3),
