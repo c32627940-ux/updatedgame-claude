@@ -1478,6 +1478,14 @@ var z6J = (() => {
           for (let s of [-1, 1]) face(`x`, z0 + s * 0.12, s, a, c, v, v + 3.35, 0xc2beae, 0x7d8a86, [], { st: 0x4a5557, nobase: 1 });
           (bx(`paint`, o * 17, v + 1.67, z0, 0.1, 3.34, 0.27, st, { b: 0.015 }), ocb(a, c, v, v + 3.35, z0 - 0.12, z0 + 0.12));
         }
+      // the end cells stop a metre short of the hall wall: solid block from the last bar post to the wall
+      for (let v of [0, 3.6])
+        for (let s of [-1, 1]) {
+          let a = o < 0 ? -22 : 17,
+            c = o < 0 ? -17 : 22,
+            [z0, z1] = s < 0 ? [-16, -14.95] : [14.95, 16];
+          (face(`x`, s * 14.97, -s, a, c, v, v + 3.35, 0xc2beae, 0x7d8a86, [], { st: 0x4a5557, nobase: 1 }), face(`z`, o * 16.98, -o, z0, z1, v, v + 3.35, up, lo), ocb(a, c, v, v + 3.35, z0, z1));
+        }
       for (let t of [0, 1]) for (let n = 0; n < 5; n++) cellRoom(o, -12 + n * 6, t * 3.6, `n${bk}${t + 1}${n + 1}`, n);
       // columns with base plates and a caution wrap
       for (let z0 of [-14, -7, 0, 7, 14]) {

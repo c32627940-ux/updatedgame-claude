@@ -132344,6 +132344,7 @@ var Wy = new L(),
               v = n === 0 ? 0 : P_,
               y = 3.35;
             for (let e of [-9, -3, 3, 9]) C(f, v + y * 0.5, e, 5, y, 0.24, u, !0);
+            for (let e of [-15.48, 15.48]) C(f, v + y * 0.5, e, 5, y, 1.02, u, !0);
             for (let n = 0; n < w.length; n++) {
               let u = w[n],
                 f = `${c}-${h}0${n + 1}`;
@@ -143395,7 +143396,8 @@ var Wy = new L(),
         this.postPipeline?.setSunScreenState(0.5, 0.5, 0, this.sunLight.color));
       for (let e of this.prison.shankSpawns) ((e.collected = !1), (e.respawnTimer = 0), (e.mesh.visible = !0));
       (this.spawnPrisonInmates(), this.spawnPrisonGuards(), z6pStart(this));
-      let c = this.prison.playerSpawns[Math.floor(Math.random() * this.prison.playerSpawns.length)];
+      let z6o = Math.random() < 0.5 ? -1 : 1,
+        c = { x: z6pX + z6o * 19.1, y: 0, z: -12 + 6 * Math.floor(Math.random() * 5), yaw: (z6o * Math.PI) / 2 };
       ((this.playerX = c.x),
         (this.playerY = c.y),
         (this.playerZ = c.z),
