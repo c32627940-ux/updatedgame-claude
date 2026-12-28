@@ -137751,7 +137751,7 @@ var Wy = new L(),
             break;
           }
         let l = null;
-        if (!this.inPrison && this.ambientTraffic.length > 0) {
+        if (!this.inPrison) {
           let e = this.raycastAmbientVehicles(p2.ray.origin, p2.ray.direction, a, this.drivingVehicle, d2, A);
           e && ((a = e.dist), c.copy(p2.ray.origin).addScaledVector(p2.ray.direction, e.dist), (l = e.car), (o = !0), a2.copy(d2), (s = !0));
         }
@@ -137782,7 +137782,7 @@ var Wy = new L(),
         }
         let h = !1;
         if (this.driveByHitboxes.length > 0 && this.activeStreetEvent?.vehicle && !this.activeStreetEvent.vehicle.wrecked) {
-          let e = p2.intersectObjects(this.driveByHitboxes, !1);
+          let e = z6hitDriveBy(this, p2);
           for (let t = 0; t < e.length; t++) {
             let n = e[t];
             if (!(n.distance < A)) {
@@ -139029,20 +139029,7 @@ var Wy = new L(),
       return g;
     }
     raycastAmbientVehicles(e, t, n, r, i, a = 0) {
-      let o = n,
-        s = null;
-      for (let n = 0; n < this.ambientTraffic.length; n++) {
-        let c = this.ambientTraffic[n];
-        if (c === r) continue;
-        let l = c.x - e.x,
-          u = c.z - e.z,
-          d = l * t.x + u * t.z;
-        if (d < -4.2 || d > o + 4.2 || l * l + u * u - Math.max(0, d) * Math.max(0, d) > 16.5) continue;
-        let f = c.group.position.y,
-          p = this.intersectRayVehicleObb(e, t, o, c.x, f, c.z, c.yaw, c.style, a, i);
-        p !== null && p < o && ((o = p), (s = c));
-      }
-      return s ? { dist: o, car: s } : null;
+      return z6rayCars(this, e, t, n, r, i, a);
     }
     hasLineOfSight(e, t, n, r, i, a) {
       ($y.set(e, t, n), e2.set(r, i, a));
@@ -139054,7 +139041,7 @@ var Wy = new L(),
       if (!this.inPrison) {
         if (this.raycastAmbientVehicles($y, t2, o, this.drivingVehicle) !== null) return !1;
         let e = this.activeStreetEvent?.vehicle;
-        if (e && !e.wrecked && this.intersectRayVehicleObb($y, t2, o, e.x, e.group.position.y, e.z, e.yaw, `charger`) !== null) return !1;
+        if (e && !e.wrecked && z6rayCar($y, t2, o, e.group, z6carBox(e.group, `charger`)) !== null) return !1;
       }
       return !0;
     }
@@ -140265,7 +140252,7 @@ var Wy = new L(),
             n.curSpeed = F.damp(n.curSpeed, 0, 3.6, e);
             let t = -Math.sin(n.yaw),
               r = -Math.cos(n.yaw),
-              i = this.resolveHorizontalCollisions(n.x + t * n.curSpeed * e, n.z + r * n.curSpeed * e, n.collisionRadius, 2.2, !1);
+              i = z6carWalls(this, n.x + t * n.curSpeed * e, n.z + r * n.curSpeed * e, n.yaw, z6carBox(n.group, n.style, n.driverMesh));
             if (
               (Math.hypot(i.x - (n.x + t * n.curSpeed * e), i.z - (n.z + r * n.curSpeed * e)) > 0.05 && (n.curSpeed *= -0.15),
               (n.x = i.x),
@@ -140283,6 +140270,7 @@ var Wy = new L(),
         }
         z6traffic(this, n, e);
       }
+      z6carPeople(this, e);
       z6backup(this, e);
       z6signalTick(this, e);
       let d = this.getWantedLevel();
@@ -140793,12 +140781,17 @@ var Wy = new L(),
         y = -Math.cos(t.yaw),
         b = t.x + v * t.curSpeed * e,
         x = t.z + y * t.curSpeed * e,
-        S = this.resolveHorizontalCollisions(b, x, t.collisionRadius, 2.4, !1),
+        z6b = z6carBox(t.group, t.style, t.driverMesh),
+        S = z6carWalls(this, b, x, t.yaw, z6b),
         C = Math.hypot(S.x - b, S.z - x);
       ((t.x = S.x), (t.z = S.z));
       let w = O0(t.x, t.z);
       if (
-        (Math.abs(t.curSpeed) > 0.6 && this.joltPhysics.applySphereBump(t.x, w + 0.75, t.z, v * t.curSpeed, y * t.curSpeed, t.collisionRadius + 0.25, 1.45),
+        (Math.abs(t.curSpeed) > 0.6 &&
+          [1, -1].forEach((s) => {
+            let k = s * (z6b.hl - z6b.hw * 0.8);
+            this.joltPhysics.applySphereBump(t.x + v * k, w + 0.75, t.z + y * k, v * t.curSpeed, y * t.curSpeed, z6b.hw + 0.15, 1.45);
+          }),
         (this.burnoutVfxTimer = Math.max(0, this.burnoutVfxTimer - e)),
         this.burnoutVfxTimer <= 0 && ((i && Math.abs(t.curSpeed) > 6) || (n > 0 && Math.abs(t.curSpeed) > 1.5 && Math.abs(t.curSpeed) < 6.5)))
       ) {
@@ -140806,8 +140799,10 @@ var Wy = new L(),
         let e = (t.rig?.length ?? 4.8) * 0.36;
         this.effekseer.play(`tire_burnout`, Wy.set(t.x - v * e, w + 0.22, t.z - y * e), void 0, i ? 1.15 : 0.72);
       }
-      if (C > 0.04) {
-        let e = Math.abs(t.curSpeed);
+      let z6dt = e,
+        z6k = S.hit ? Math.abs(S.hit.nx * v + S.hit.nz * y) : 0;
+      if (C > 0.02) {
+        let e = Math.abs(t.curSpeed) * (z6k > 0.7 ? 1 : z6k);
         if (e > 4.5 && t.crashCooldown <= 0) {
           t.crashCooldown = 0.32;
           let n = Math.min(1, e / 22);
@@ -140817,48 +140812,23 @@ var Wy = new L(),
             a = Wy.set(t.x + v * r * i, w + 0.65, t.z + y * r * i);
           (this.spawnSparks(a, 0xfbbf24, 10), this.effekseer.play(`bullet_impact`, a, void 0, 1.35));
         }
-        t.curSpeed *= e > 9 ? -0.22 : 0.42;
+        z6k > 0.7 ? (t.curSpeed *= e > 9 ? -0.22 : 0.42) : z6scrape(t, S.hit, z6k, v, y, z6dt);
       }
-      for (let e = 0; e < this.ambientTraffic.length; e++) {
-        let n = this.ambientTraffic[e];
-        if (n === t) continue;
-        let r = t.x - n.x,
-          i = t.z - n.z,
-          a = t.collisionRadius + n.collisionRadius,
-          o = r * r + i * i;
-        if (o > 0.001 && o < a * a) {
-          let e = Math.sqrt(o),
-            s = (a - e) * 0.65,
-            c = r / e,
-            l = i / e;
-          if (((t.x += c * s), (t.z += l * s), Math.abs(t.curSpeed) > 5.5 && t.crashCooldown <= 0)) {
-            ((t.crashCooldown = 0.35),
-              this.sound.playVehicleCrash(Math.min(1, Math.abs(t.curSpeed) / 20)),
-              (this.cameraShake = Math.max(this.cameraShake, 0.07)));
-            let e = Wy.set(t.x - c * t.collisionRadius, w + 0.7, t.z - l * t.collisionRadius);
-            (this.spawnSparks(e, 0xfbbf24, 8),
-              this.effekseer.play(`bullet_impact`, e, void 0, 1.25),
-              (t.curSpeed *= 0.48),
-              (n.curSpeed = 0),
-              (n.hornCooldown = 2),
-              this.sound.playCarHorn(n.style === `pickup` || n.style === `box_truck`));
-          }
-        }
-      }
+      this.placeVehicleOnTerrain(t.group, t.x, t.z, t.yaw);
+      z6carBump(this, t, z6b, v, y, z6dt);
       if (Math.abs(t.curSpeed) > 5.2 && t.ramCooldown <= 0) {
-        let e = t.collisionRadius + 0.58,
-          n = e * e;
-        for (let e = 0; e < this.npcs.length; e++) {
-          let r = this.npcs[e];
-          if (!r.alive) continue;
-          let i = r.x - t.x,
-            a = r.z - t.z,
-            o = i * i + a * a;
-          if (o < n) {
-            let e = Math.sqrt(o) || 1,
-              n = i / e,
-              s = a / e,
-              c = this.resolveHorizontalCollisions(r.x + n * 2.2, r.z + s * 2.2, 0.46, 1.75);
+        let e = Math.sign(t.curSpeed);
+        for (let n = 0; n < this.npcs.length; n++) {
+          let r = this.npcs[n];
+          if (!r.alive || r.inMissionVehicle) continue;
+          let i = z6footCar(r.x, r.z, 0.42, t.group, z6b);
+          // only what the car is driving into, not people it brushes past
+          if (i && (i.x * v + i.z * y) * e > 0.15 * Math.hypot(i.x, i.z)) {
+            let n = Math.hypot(i.x, i.z) || 1,
+              s = v * e + (i.x / n) * 0.6,
+              o = y * e + (i.z / n) * 0.6,
+              a = Math.hypot(s, o) || 1,
+              c = this.resolveHorizontalCollisions(r.x + (s / a) * 2.2, r.z + (o / a) * 2.2, 0.46, 1.75);
             ((r.x = c.x), (r.z = c.z), (r.y = N0(r.x, r.z)), r.rig.root.position.set(r.x, r.y, r.z));
             let l = Math.round(Math.abs(t.curSpeed) * 4.8),
               u = this.damageNpc(r, l, `YOU`, this.playerGang, t.name, !1, !1, Wy.set(r.x, r.y + 1, r.z), t.x, t.z);
