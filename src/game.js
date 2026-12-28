@@ -110085,10 +110085,12 @@ function z6cPrint(a, b, big) {
 /* ---- cloth shader ---- */
 var z6cHead = `
 varying vec4 vFx; varying vec2 vCu;
-uniform vec3 uA,uB,uC; uniform float uPat,uPrOn,uWear,uFuzz,uTee; uniform sampler2D uPr;
+uniform vec3 uA,uB,uC; uniform float uPat,uPrOn,uWear,uFuzz,uTee,uRip; uniform sampler2D uPr;
 float z6M=0.,z6R=0.,z6H=0.,z6AO=1.; vec3 z6Col;
 float cH(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+34.5);return fract(p.x*p.y);}
 float cN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(cH(i),cH(i+vec2(1,0)),f.x),mix(cH(i+vec2(0,1)),cH(i+vec2(1,1)),f.x),f.y);}
+// a tear in denim: x = how open it is here, y = frayed rim
+vec2 cRip(vec2 p,vec2 c,vec2 r){ vec2 q=(p-c)/r; float d=length(q)+(cN(p*vec2(60.,190.))-.5)*.5+(cN(p*vec2(170.,40.))-.5)*.22; return vec2(1.-smoothstep(.9,1.,d),(1.-smoothstep(1.,1.5,d))*smoothstep(.72,.98,d)); }
 float cL(float d,float w){float a=fwidth(d);return 1.-smoothstep(w-a,w+a,abs(d));}
 vec3 z6Bump(vec3 p,vec3 n,float h){vec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}
 `,
@@ -110149,7 +110151,22 @@ vec3 z6Bump(vec3 p,vec3 n,float h){vec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=
     else if(pt>3.5&&pt<4.5){ vec2 e=vec2(0.); }
     if(arm){ s1=P.z-.03; seam=max(seam,cL(s1,.0014)); stitch=max(stitch,cL(s1-.005,.0008)*step(.35,fract(P.y*210.))); }
     if(pants){ stitch=max(stitch,max(cL(s1,.0008),cL(s2,.0008))*step(.35,fract(P.y*210.))*step(.045,abs(P.x))); }
-    c=mix(c,vec3(.55,.31,.12),stitch*near*.9); }
+    c=mix(c,vec3(.55,.31,.12),stitch*near*.9);
+    if(pants&&uRip>.5){
+      // stacked folds over the shoe
+      float lo=smoothstep(-.6,-.72,P.y), fd=sin(P.y*118.+2.2*sin(P.x*24.+P.z*19.)+1.4*cN(P.xz*16.)); z6H+=lo*fd*.0016; c*=1.+lo*fd*.14; c=mix(c,uB,lo*smoothstep(.55,1.,fd)*.22*uWear);
+      if(uRip>1.5&&P.z<.015){
+        vec2 a=vec2(0.);
+        // each leg is torn differently: one knee blown out, the other sliced
+        if(pt>6.5){ a=max(a,cRip(P.xy,vec2(.004,-.425),vec2(.05,.034))); a=max(a,cRip(P.xy,vec2(.018,-.235),vec2(.034,.012))); a=max(a,cRip(P.xy,vec2(-.012,-.585),vec2(.026,.011))); }
+        else { a=max(a,cRip(P.xy,vec2(.006,-.405),vec2(.047,.015))); a=max(a,cRip(P.xy,vec2(-.004,-.452),vec2(.044,.019))); a=max(a,cRip(P.xy,vec2(.004,-.205),vec2(.04,.02))); a=max(a,cRip(P.xy,vec2(.02,-.29),vec2(.024,.009))); }
+        a*=1.-smoothstep(-.02,.015,P.z);
+        // white cross threads left hanging over the skin
+        float ty=P.y*230.+cN(vec2(P.x*42.,P.y*9.))*2.4, tk=floor(ty), th=smoothstep(.5,.62,fract(ty))*(1.-smoothstep(.84,.96,fract(ty)))*step(.36,cH(vec2(tk,3.)));
+        th=mix(.34,th,1.-smoothstep(.25,.7,fwidth(ty)));
+        vec3 sk=uC*(.62+.38*smoothstep(0.,1.,a.x)), wt=mix(vec3(.62,.6,.55),uB,.25);
+        c=mix(c,mix(sk,wt,th*.9),a.x); c=mix(c,wt,a.y*(1.-a.x*.6)*.7*(.55+.45*cN(P.xy*vec2(90.,260.))));
+        z6H-=a.x*.0016*(1.-th); } } }
   else { // brushed cotton: heather + lint + lifted pile on folds
     c*=.9+.2*mac; c*=mix(1.,.62+.76*hg,near*.75); c=mix(c,c*1.18+.012,smoothstep(.55,.9,cv)*.55);
     if(tor&&uPat<3.5&&false){ float sl=P.x*P.x+0.; seam=max(seam,cL(abs(P.x)-.0,.0)*0.); }
@@ -110192,11 +110209,12 @@ function z6cMat(tex, o = {}) {
       uWear: { value: o.wear ?? 1 },
       uFuzz: { value: o.fuzz ?? 0.5 },
       uTee: { value: 0 },
+      uRip: { value: 0 },
     };
   if (o.tee) u = { ...u, uTee: { value: 1 } };
   m.userData = { __rm: !0, __sid: void 0 };
   m.z6u = u;
-  m.customProgramCacheKey = () => `z6cloth2`;
+  m.customProgramCacheKey = () => `z6cloth3`;
   m.onBeforeCompile = (e) => {
     (Object.assign(e.uniforms, u),
       (e.vertexShader =
@@ -110356,7 +110374,7 @@ function z6cWear(rig, id, gang) {
         set(P, `uPat`, pw.pat ?? 0),
         set(P, `uFuzz`, pw.t === `sweat` ? 0.7 : 0.25),
         P.normalScale.setScalar(0.8));
-    (set(P, `uA`, col(pw.a)), set(P, `uB`, col(pw.b ?? pw.a)), set(P, `uC`, pw.c ?? 0xffffff), set(P, `uWear`, pw.w ?? 0.6));
+    (set(P, `uA`, col(pw.a)), set(P, `uB`, col(pw.b ?? pw.a)), set(P, `uC`, pw.rip === 2 ? z6L.skin : (pw.c ?? 0xffffff)), set(P, `uWear`, pw.w ?? 0.6), (P.z6u.uRip.value = pw.rip ?? 0));
   }
   let roomy = pw.baggy || pw.cargo;
   (show(`pants`, roomy), show(`pantsS`, !roomy), show(`cargo`, pw.cargo));
@@ -114836,6 +114854,10 @@ var z6lSkins = [
     { id: `baggy_black`, label: `Baggy Black Jeans`, cost: 90, t: `jean`, baggy: 1, a: 0x0d0e11, b: 0x3b3d42, w: 0.45 },
     { id: `slim_indigo`, label: `Slim Indigo`, cost: 90, t: `jean`, slim: 1, a: 0x161f31, b: 0x7189a6, w: 0.7 },
     { id: `slim_black`, label: `Slim Black`, cost: 90, t: `jean`, slim: 1, a: 0x0d0e11, b: 0x45474c, w: 0.5 },
+    { id: `dsgn_rip_blue`, label: `Designer Ripped Blue`, cost: 320, t: `jean`, slim: 1, rip: 2, a: 0x263a55, b: 0x9db2c6, w: 1 },
+    { id: `dsgn_rip_black`, label: `Designer Ripped Black`, cost: 320, t: `jean`, slim: 1, rip: 2, a: 0x0f1013, b: 0x55585e, w: 0.7 },
+    { id: `dsgn_blue`, label: `Designer Clean Blue`, cost: 290, t: `jean`, slim: 1, rip: 1, a: 0x263a55, b: 0x9db2c6, w: 1 },
+    { id: `dsgn_black`, label: `Designer Clean Black`, cost: 290, t: `jean`, slim: 1, rip: 1, a: 0x0f1013, b: 0x55585e, w: 0.7 },
     { id: `slim_white`, label: `Slim White`, cost: 110, t: `jean`, slim: 1, a: 0x9d998f, b: 0xc4c0b6, w: 0.3 },
     { id: `slim_red`, label: `Slim Red`, cost: 110, t: `jean`, slim: 1, a: 0x5a0d10, b: 0x9a4440, w: 0.5 },
     { id: `cargo_olive`, label: `Olive Cargos`, cost: 120, t: `twill`, cargo: 1, a: 0x3a3f28 },
@@ -119327,7 +119349,7 @@ var Wy = new L(),
               (n.userData.blend = Pp(r, Ge)),
               f &&
                 [
-                  [z6cGeo(`slim`, 6), z6P.pantsS],
+                  [z6cGeo(`slim`, e < 0 ? 6 : 7), z6P.pantsS],
                   [z6cCargo(), z6P.cargo],
                 ].forEach(([g, q]) => {
                   let o = new z(g, q);
