@@ -127857,15 +127857,7 @@ var Wy = new L(),
             let s = a.getObjectByName(`streetLightCone`);
             (s && s instanceof z && u.push(s), e.add(a));
           }
-          (e.add(Qg(-11.4, -10.6, 0, !0, t.glowHalo)),
-            e.add(Qg(11.4, 10.6, Math.PI, !0, t.glowHalo)),
-            e.add(Qg(-11.4, 10.6, Math.PI / 2, !1, t.glowHalo)),
-            e.add(Qg(11.4, -10.6, -Math.PI / 2, !1, t.glowHalo)),
-            e.add(Qg(-11.4, -120.5, 0, !1, t.glowHalo)),
-            e.add(Qg(11.4, -103.5, Math.PI, !1, t.glowHalo)),
-            e.add(Qg(-11.4, 103.5, 0, !0, t.glowHalo)),
-            e.add(Qg(11.4, 120.5, Math.PI, !0, t.glowHalo)),
-            e.add(b_(-13.2, -11.5, t.streetSignPeachtree, t.streetSignBouldercrest)),
+          (e.add(b_(-13.2, -11.5, t.streetSignPeachtree, t.streetSignBouldercrest)),
             e.add(b_(13.2, 11.5, t.streetSignPeachtree, t.streetSignBankhead)),
             e.add(b_(-13.2, -122.5, t.streetSignPeachtree, t.streetSignEdgewood)),
             e.add(b_(13.2, 122.5, t.streetSignPeachtree, t.streetSignOldNatl)));
@@ -140292,6 +140284,7 @@ var Wy = new L(),
         z6traffic(this, n, e);
       }
       z6backup(this, e);
+      z6signalTick(this, e);
       let d = this.getWantedLevel();
       (this.gunfireReportTimer > 0 && (this.gunfireReportTimer -= e), this.gunfireRadioTimer > 0 && (this.gunfireRadioTimer -= e));
       let f = Math.floor(t * 9.5) % 2 == 0;

@@ -4,8 +4,7 @@ var z6NSx = [-228, -148, -72, 0, 72, 148, 228],
 
 // every junction has a timed right of way: 5 s one way, 1.5 s clear, 5 s the other
 function z6green(ix, iz, ns, t) {
-  let p = (t + ((ix * 13 + iz * 7) % 13) + 130) % 13;
-  return ns ? p < 5 : p >= 6.5 && p < 11.5;
+  return z6lightState(ix, iz, ns, t) === 2;
 }
 // distance a car may still roll before the stop line of the next junction (Infinity = clear)
 function z6stopLine(x, z, c, l, t, v) {
@@ -14,6 +13,7 @@ function z6stopLine(x, z, c, l, t, v) {
   let best = 1 / 0;
   for (let ix = 0; ix < 7; ix++)
     for (let iz = 0; iz < 7; iz++) {
+      if (z6ringCorner(ix, iz)) continue;
       let dx = z6NSx[ix] - x,
         dz = z6EWz[iz] - z,
         side = Math.abs(ns ? dx : dz);

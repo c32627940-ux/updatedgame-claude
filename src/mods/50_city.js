@@ -411,6 +411,7 @@ function z6cityPlan(G) {
       }
     }
   z6cPines(G, pines);
+  z6signals(G, { free, block, scene });
   z6cClutter(G, { rnd, free, block, scene, at });
   G.z6cityStats.plan = performance.now() - t0;
 }
