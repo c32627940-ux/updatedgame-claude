@@ -129976,25 +129976,25 @@ var Wy = new L(),
                     let l = O0(e, t),
                       u = new R();
                     (u.position.set(e, l, t), (u.rotation.y = n), S.add(u));
-                    let d = new H({ color: a, roughness: 0.86, metalness: 0.08, envMapIntensity: 0.08 }),
-                      p = M(u, 6.4, 2.55, 2.45, -0.4, 1.75, 0, d);
-                    (M(u, 1.65, 1.65, 2.35, 3.55, 1.32, 0, d), M(u, 0.14, 0.88, 2.05, 4.38, 1.62, 0, le, !1, !1), r.push(p));
-                    let m = new z(new B(3.8, 0.1, 1.45), oe);
-                    (m.position.set(-0.6, 2.55, 1.85), (m.rotation.x = 0.28), u.add(m), M(u, 3.6, 0.12, 0.48, -0.6, 1.25, 1.42, se));
-                    let h = K0(o, s, `#12151e`, `#ffffff`, c),
-                      g = new H({ map: h, emissiveMap: h, emissive: new Bn(0xffffff), emissiveIntensity: 0.42, roughness: 0.7 });
-                    ((g.userData.emissiveScale = 0.85), f.push(g), M(u, 4.4, 0.95, 0.12, -0.5, 2.75, 1.26, g, !1, !1), M(u, 1.4, 0.42, 1.1, -1.2, 3.22, 0, se));
-                    let _ = new V(0.46, 0.46, 0.34, 12);
-                    _.rotateX(Math.PI / 2);
-                    for (let [e, t] of [
-                      [-2.2, -1.18],
-                      [-2.2, 1.18],
-                      [2.8, -1.18],
-                      [2.8, 1.18],
-                    ]) {
-                      let n = new z(_, j);
-                      (n.position.set(e, 0.46, t), u.add(n));
-                    }
+                    // sit on all four wheels: lift and tilt to the ground under each axle
+                    let z6h = (d) => Math.max(...[-1.2, 1.2].map((k) => O0(e + Math.cos(n) * d + Math.sin(n) * k, t - Math.sin(n) * d + Math.cos(n) * k))) + 0.1,
+                      z6r = z6h(-2.2),
+                      z6f = z6h(3);
+                    ((u.position.y = z6r + ((z6f - z6r) * 2.2) / 5.2 - 0.015), (u.rotation.order = `YXZ`), (u.rotation.z = Math.atan2(z6f - z6r, 5.2)));
+                    let z6w = o.includes(`WINGS`);
+                    r.push(
+                      ...z6foodTruck(u, f, {
+                        body: a,
+                        title: o,
+                        sub: s,
+                        acc: parseInt(c.slice(1), 16),
+                        kind: z6w ? `wing` : `taco`,
+                        sbg: z6w ? `#5c120f` : `#0b4540`,
+                        menu: z6w
+                          ? [[`6 PC WINGS`, `$8`], [`10 PC WINGS`, `$12`], [`LEMON PEPPER WET`, `+$1`], [`FRIES`, `$3`], [`SWEET TEA`, `$2`], [`PEACH COBBLER`, `$5`]]
+                          : [[`BIRRIA TACO`, `$4`], [`3 TACO PLATE`, `$11`], [`QUESADILLA`, `$8`], [`STREET CORN`, `$5`], [`AGUA FRESCA`, `$3`], [`CHURROS`, `$4`]],
+                      }),
+                    );
                     (pe(e, t, 8.2, 2.9, 0, 3.3), i.push({ x: e, z: t, w: 8, d: 2.8, gang: `edgewood` }));
                   },
                   k = I0(34, 20, -24, -214, 0.1, w, 0, 3.5);
