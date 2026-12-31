@@ -1,7 +1,8 @@
-const { app, BrowserWindow, protocol, net, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, protocol, net, ipcMain, shell, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
+const { Online } = require('./net.js');
 
 const SITE = path.join(__dirname, 'site');
 const settingsFile = () => path.join(app.getPath('userData'), 'settings.json');
@@ -42,6 +43,7 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 let win = null;
+const online = new Online((e) => win?.webContents.send('net', e));
 
 function createWindow() {
   const full = readJson(windowFile())?.fullscreen ?? true;
@@ -55,7 +57,7 @@ function createWindow() {
     backgroundColor: '#07090d',
     title: 'Zone 6: ATL Trenches',
     autoHideMenuBar: true,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, backgroundThrottling: false },
   });
   win.setMenu(null);
   win.once('ready-to-show', () => win.show());
@@ -114,7 +116,20 @@ else {
     ipcMain.handle('quit', () => app.quit());
     ipcMain.handle('load', () => readJson(settingsFile()));
     ipcMain.handle('save', (_e, s) => writeJson(settingsFile(), s));
+    ipcMain.handle('net-host', (_e, hello) => online.host(hello));
+    ipcMain.handle('net-join', (_e, code, hello) => online.join(code, hello));
+    ipcMain.handle('net-leave', () => online.leave());
+    ipcMain.handle('net-copy', (_e, t) => clipboard.writeText(String(t).slice(0, 200)));
+    ipcMain.on('net-send', (_e, m, to) => online.send(m, to));
     createWindow();
+  });
+  // close the router port again on the way out
+  let closing = false;
+  app.on('before-quit', (e) => {
+    if (closing || !online.role) return;
+    e.preventDefault();
+    closing = true;
+    Promise.race([online.leave(), new Promise((r) => setTimeout(r, 2000))]).finally(() => app.quit());
   });
   app.on('window-all-closed', () => app.quit());
 }

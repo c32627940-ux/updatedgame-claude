@@ -67,7 +67,8 @@ function z6punch(G) {
     best = null,
     bd = 2.3,
     foe = !1;
-  for (let n of G.npcs) {
+  for (let n of z6olAll(G)) {
+    n.z6net && Math.hypot(n.x - G.playerX, n.z - G.playerZ) < 5 && n.faction !== G.playerGang && (foe = !0);
     if (!n.alive || n.faction === G.playerGang || n.isMissionNpc) continue;
     let x = n.x - G.playerX,
       z = n.z - G.playerZ,

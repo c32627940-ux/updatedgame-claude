@@ -107429,6 +107429,7 @@ var fy = {
       })(this.e.playerGang, this.e.streetAlias, this.flags);
     }
     nextChapter() {
+      if (z6ol.play) return null;
       let e = ef.find((e) => !this.e.completedMissionIds.has(e));
       return e ? (rf.find((t) => t.id === e) ?? null) : null;
     }
@@ -132792,7 +132793,7 @@ var Wy = new L(),
           !1,
         ),
         this.lockPointer());
-      let i = this.story.nextChapter();
+      let i = z6ol.play ? null : this.story.nextChapter();
       (i?.storyChapter === 1
         ? ((this.deploySwoopTimer = 0), (this.districtReveal = null), this.startMission(i.id))
         : i
@@ -137792,7 +137793,7 @@ var Wy = new L(),
             }
           }
         }
-        if ((this.spawnTracer(C, c, e.tracerColor, 0.055), h)) {
+        if ((this.spawnTracer(C, c, e.tracerColor, 0.055), (e.pellets < 2 || t % 3 === 0) && z6olShot(this, c, f || !o), h)) {
           let t = F.clamp((m - e.falloffStart) / Math.max(1, e.falloffEnd - e.falloffStart), 0, 1),
             n = Math.max(4, Math.round(e.damage * F.lerp(1, e.minDamageMult, t) * 0.85)),
             r = this.damageDriveByVehicle(n, c);
@@ -137902,6 +137903,7 @@ var Wy = new L(),
         t.inMag === 0 && t.reserve > 0 && this.startReload());
     }
     damageNpc(e, t, n, r, i, a, o = !1, s, c, l) {
+      if (e.z6net) return (z6olHit(this, e, t, n, i, a, c, l), !1);
       if (!e.alive) return !1;
       ((e.hp -= t), (e.hitFlashTimer = 0.12));
       let z6hx = e.x - (c ?? this.playerX),
@@ -139114,6 +139116,7 @@ var Wy = new L(),
     }
     update(e) {
       let t = Math.min(e, 0.05);
+      z6olTick(this);
       if (((this.breatheTime += t), this.phase === `select`)) {
         (this.postPipeline?.setAdsFactor(0),
           this.postPipeline?.setGameplayFx(0, 0, 0),
@@ -140801,8 +140804,9 @@ var Wy = new L(),
       z6carBump(this, t, z6b, v, y, z6dt);
       if (Math.abs(t.curSpeed) > 5.2 && t.ramCooldown <= 0) {
         let e = Math.sign(t.curSpeed);
-        for (let n = 0; n < this.npcs.length; n++) {
-          let r = this.npcs[n];
+        let z6all = z6olAll(this);
+        for (let n = 0; n < z6all.length; n++) {
+          let r = z6all[n];
           if (!r.alive || r.inMissionVehicle) continue;
           let i = z6footCar(r.x, r.z, 0.42, t.group, z6b);
           // only what the car is driving into, not people it brushes past
@@ -143290,7 +143294,7 @@ var Wy = new L(),
       let t = this.bodiesThisLife,
         n = this.activeEmote === `hands_up`,
         r = 30 + t * 20 + this.crimesCopAssaults * 12 + this.crimesCarjackings * 14,
-        i = z6pTerm(Math.max(45, Math.min(420, Math.round((r + 30) * (n ? 0.65 : 1))))),
+        i = z6ol.play ? 60 : z6pTerm(Math.max(45, Math.min(420, Math.round((r + 30) * (n ? 0.65 : 1))))),
         a = `Disorderly Conduct`;
       (this.crimesHomicides > 0 && this.crimesCopAssaults > 0
         ? (a = `Homicide & Assault on APD`)
@@ -144313,7 +144317,7 @@ var Wy = new L(),
           wantedLevel: this.getWantedLevel(),
           isAds: this.isAds,
           zoneName: m,
-          entities: u,
+          entities: z6olMap(this, u),
           vehicles: b,
           policeCruisers: this.inPrison
             ? []
@@ -145092,6 +145096,7 @@ var Wy = new L(),
       }
       let d = this.hasModEquipped(t, `suppressor`);
       (this.spawnTracer(o, u, a.tracerColor, 0.085),
+        z6olShot(this, u, 1),
         d ? this.sound.playSuppressedShot() : this.sound.playGunshot(t, 0),
         (this.cameraShake = Math.min(0.06, this.cameraShake + 0.014)),
         this.reportGunfire(this.playerX, this.playerZ, !0, d ? 28 : 85),
@@ -145139,6 +145144,7 @@ var Wy = new L(),
       }
       let t = rf.find((t) => t.id === e);
       if (!t) return;
+      if (z6ol.play && t.category === `story`) return void this.showBanner(`Story missions are off online · side jobs are on your phone [P]`);
       let n = af(t, this.playerRep, Array.from(this.completedMissionIds));
       if (!n.available) {
         (this.sound.playEmptyClick(), this.showBanner(n.reason ?? `Mission Locked for Your Current Rank`));
