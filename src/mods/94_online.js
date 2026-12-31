@@ -2,7 +2,7 @@
    Everyone runs their own street; what is shared is the players: where they are, what they hold, drive, shoot and hit. */
 var z6ol = { on: !1, id: 0, host: !1, peers: new Map(), av: [], k: 0, d: 0, prot: 0, feed: [], q: 0, code: ``, reach: `` };
 var z6olNet = () => window.desktopApp?.net;
-var z6olVer = `1.0.19`;
+var z6olVer = `1.0.20`;
 var z6olNum = (v, lo, hi, d = 0) => (typeof v === `number` && v === v ? Math.max(lo, Math.min(hi, v)) : d);
 var z6olName = (s) => String(s ?? ``).replace(/[^\p{L}\p{N} _.\-]/gu, ``).trim().slice(0, 14) || `Player`;
 /* only what the character creator could have made gets through */
@@ -156,11 +156,12 @@ function z6olOn(G, e) {
   if (e.ev === `join`) {
     let p = z6olPeer(e.id, e.hello);
     (z6olFeed(`${p.name} joined`), z6olUi(G));
+    z6co.gen = (z6co.gen ?? 0) + 1; // send the running job's people again
     S.play && z6olSend(z6olMe(G), e.id);
     S.play && S.host && z6olSend({ t: `c`, m: G.gameClockMinutes, w: G.weather }, e.id);
   } else if (e.ev === `left`) {
     let p = S.peers.get(e.id);
-    p && (z6olFeed(`${p.name} left`), z6olDrop(G, p), S.peers.delete(e.id), z6olUi(G));
+    p && (z6olFeed(`${p.name} left`), z6coGone(G, p), z6olDrop(G, p), S.peers.delete(e.id), z6olUi(G));
   } else if (e.ev === `closed`) {
     (z6olStop(G), (S.msg = `The host closed the game or the connection dropped.`), z6olUi(G));
     G.phase !== `select` && G.showBanner(`ONLINE ENDED · YOU'RE BACK TO PLAYING SOLO`);
@@ -213,15 +214,15 @@ function z6olMsg(G, p, m) {
       dmg = z6olNum(m.d, 0, 130);
     ((S.hitBy = p.id), (S.hitW = String(m.w ?? ``).slice(0, 20)), (S.hitH = !!m.h));
     G.phase = `playing`;
-    G.damagePlayer(dmg, a?.x ?? G.playerX, a?.z ?? G.playerZ, p.name, p.gang, S.hitW);
+    ((z6co.pvp = !0), G.damagePlayer(dmg, a?.x ?? G.playerX, a?.z ?? G.playerZ, p.name, p.gang, S.hitW), (z6co.pvp = !1)); // no job softening against real players
     // if that dropped us, keep the name for the kill message
     G.phase === `playing` && ((G.phase = was), (S.hitBy = 0));
   } else if (m.t === `d`) {
     let by = m.b === S.id ? null : S.peers.get(m.b);
     if (m.b === S.id) {
       if (p.gang === G.playerGang) return;
-      (S.k++, G.playerStreak++, (G.playerCash += 60), (G.hitmarkerType = `kill`), (G.hitmarkerTimer = 0.32));
-      G.showBanner(`YOU DROPPED ${p.name.toUpperCase()} · +$60`);
+      (S.k++, G.playerStreak++, (G.playerCash += p.job ? 210 : 60), (G.hitmarkerType = `kill`), (G.hitmarkerTimer = 0.32));
+      G.showBanner(p.job ? `YOU WRECKED ${p.name.toUpperCase()}'S JOB · +$210` : `YOU DROPPED ${p.name.toUpperCase()} · +$60`);
     }
     z6olFeed(m.b === S.id ? `You dropped ${p.name}${m.h ? ` (headshot)` : ``}` : by ? `${by.name} dropped ${p.name}` : `${p.name} went down`);
     z6olUi(G);
@@ -230,7 +231,7 @@ function z6olMsg(G, p, m) {
       d = Math.abs(c - G.gameClockMinutes);
     Math.min(d, 1440 - d) > 12 && (G.gameClockMinutes = c);
     [`clear`, `rain`, `storm`, `fog`, `snow`].includes(m.w) && m.w !== G.weather && G.setWeather(m.w, !0);
-  }
+  } else S.play && z6coMsg(G, p, m);
 }
 /* ---- every frame ---- */
 function z6olTick(G) {
@@ -268,6 +269,7 @@ function z6olTick(G) {
     S.host && (S.ck = (S.ck ?? 0) + 1) % 40 === 0 && z6olSend({ t: `c`, m: G.gameClockMinutes, w: G.weather });
   }
   for (let a of S.av) z6olMove(G, a, dt, now);
+  z6coTick(G, dt);
 }
 function z6olAng(a, b, t) {
   return a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
@@ -277,6 +279,7 @@ function z6olMove(G, a, dt, now) {
     b = p.buf,
     R0 = a.rig;
   if (!b.length) return;
+  if (z6coHeld(G, a)) return void ((a.tag.visible = !1), a.car && (a.car.g.visible = !1)); // the scene is moving them
   let T = now - p.off - 110,
     i = b.length - 1;
   while (i > 0 && b[i].T > T) i--;
@@ -367,21 +370,21 @@ function z6olShot(G, end, hit) {
   z6ol.play && z6ol.peers.size && z6olSend({ t: `f`, e: [end.x, end.y, end.z].map((v) => Math.round(v * 100) / 100), x: hit ? 1 : 0, s: G.hasModEquipped(G.currentWeapon, `suppressor`) ? 1 : 0 });
 }
 /* true when the one hit is another player: they take the damage on their PC */
-function z6olHit(G, a, dmg, who, w, head, ax, az) {
+function z6olHit(G, a, dmg, who, w, head, ax, az, from) {
   if (!a.z6net) return !1;
   if ((who === `YOU` || who === (G.streetAlias || `You`)) && a.faction !== G.playerGang && a.alive) {
     let dx = a.x - (ax ?? G.playerX),
       dz = a.z - (az ?? G.playerZ);
     (z6mHit(a.rig, dx, dz, 0.8, head ? `head` : `torso`), (a.fall = dx * -Math.sin(a.yaw) + dz * -Math.cos(a.yaw) > 0 ? -1 : 1));
     z6olSend({ t: `h`, d: Math.min(head ? 130 : 100, Math.round(dmg)), h: head ? 1 : 0, w }, a.p.id);
-  }
+  } else from !== G.playerGang && a.alive && z6coHurt(G, a, dmg, who, w, ax, az);
   return !0;
 }
 function z6olAll(G) {
-  return z6ol.av.length ? G.npcs.concat(z6ol.av.filter((a) => a.alive && !a.p.in && a.rig.root.visible)) : G.npcs;
+  return z6ol.av.length ? G.npcs.concat(z6ol.av.filter((a) => a.alive && !a.p.in && a.rig.root.visible), [...z6co.gh.values()].filter((a) => a.alive && a.rig?.root.visible)) : G.npcs;
 }
 function z6olMap(G, u) {
-  for (let a of z6ol.av) a.alive && !!(a.p.buf.at(-1)?.f & 32) === !!G.inPrison && (a.faction === G.playerGang || a.firingRecentlyTimer > 0 || Math.hypot(a.x - G.playerX, a.z - G.playerZ) < 30) && u.push({ x: a.x, z: a.z, yaw: a.yaw, faction: a.faction, firing: a.firingRecentlyTimer > 0, followingPlayer: a.faction === G.playerGang });
+  for (let a of z6ol.av) a.alive && !!(a.p.buf.at(-1)?.f & 32) === !!G.inPrison && (a.faction === G.playerGang || a.p.job || a.firingRecentlyTimer > 0 || Math.hypot(a.x - G.playerX, a.z - G.playerZ) < 30) && u.push({ x: a.x, z: a.z, yaw: a.yaw, faction: a.faction, firing: a.firingRecentlyTimer > 0, followingPlayer: a.faction === G.playerGang });
   return u;
 }
 /* you come back with a Glock 19, so nobody has to run errands to join in */
@@ -409,6 +412,7 @@ function z6olPlay(G) {
 }
 function z6olStop(G) {
   let S = z6ol;
+  z6coGone(G);
   for (let p of S.peers.values()) z6olDrop(G, p);
   (S.peers.clear(), clearInterval(S.iv), Object.assign(S, { on: !1, play: !1, began: !1, host: !1, code: ``, busy: ``, prot: 0 }));
 }
@@ -501,6 +505,7 @@ function z6olHud() {
   add(S.name, S.gang, S.k, S.d);
   for (let p of S.peers.values()) add(p.name, p.gang, p.k, p.d, !p.av);
   h.append(r);
+  z6coHud(h);
   for (let f of S.feed) h.append(z6olEl(`div`, ``, f.t));
 }
 function z6olUi(G) {

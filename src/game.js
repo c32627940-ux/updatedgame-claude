@@ -105734,6 +105734,8 @@ var oy = class {
   }
 };
 function sy(e, t, n) {
+  let z6q = z6coCast(e, t) ?? z6castFor(e, t);
+  if (z6q) return z6q;
   let r = (function (e, t, n) {
       let r = Qd(t),
         i = Zd(t);
@@ -107296,7 +107298,7 @@ var cy = { og: 1, right: 5, heavy: 0, wheel: 3, boss: 4, lt: 1, lt2: 5, opp: 3, 
     },
   ];
 function dy(e) {
-  return uy.find((t) => t.id === e);
+  return z6jobs[e] ?? uy.find((t) => t.id === e);
 }
 var fy = {
     nod: { secs: 1.5, move: `nod` },
@@ -107471,6 +107473,7 @@ var fy = {
       return n;
     }
     place(e) {
+      if (typeof e === `object`) return e;
       let t = this.e,
         n = t.playerGang,
         r = `${n}:${e}`,
@@ -107538,7 +107541,10 @@ var fy = {
           let e = gd[n].spawnCenter,
             t = gd[a.primaryRival].spawnCenter;
           c = { x: (e.x + t.x) * 0.5 + 26, z: (e.z + t.z) * 0.5 - 34 };
+          break;
         }
+        default:
+          c = o(e.slice(3)); // hq_<gang>
       }
       let l = this.clearSpot(c.x, c.z, 2.6);
       return (this.placeCache.set(r, l), l);
@@ -107546,7 +107552,7 @@ var fy = {
     begin(e) {
       let t = dy(e),
         n = rf.find((t) => t.id === e);
-      t && n && ((this.failed = null), this.launch(n, t.steps(this.ctx()), 0, []));
+      t && n && ((this.failed = null), this.launch(n, t.steps(z6jobs[e] ? z6jobCtx(this, z6coSeed()) : this.ctx()), 0, []));
     }
     retry() {
       let e = this.failed;
@@ -107576,7 +107582,7 @@ var fy = {
         (i.activeMission = {
           def: e,
           stage: `scripted`,
-          stageLabel: `Chapter ${e.storyChapter}`,
+          stageLabel: e.storyChapter ? `Chapter ${e.storyChapter}` : e.kicker,
           objectiveText: ``,
           subHint: null,
           targetX: i.playerX,
@@ -107600,12 +107606,11 @@ var fy = {
           rollupCutscenePlayed: !0,
           midCutscenePlayed: !0,
           timeLeft: hy,
-          rivalGang: Qd(i.playerGang).primaryRival,
+          rivalGang: e.category === `story` ? Qd(i.playerGang).primaryRival : z6jr,
           bonusCashEarned: 0,
         }),
         (n > 0 || (e.storyChapter ?? 1) > 1) && this.arm(e.storyChapter ?? 1),
-        (i.playerHealth = 100),
-        (i.playerArmor = Math.max(i.playerArmor, 60)),
+        e.category === `story` ? ((i.playerHealth = 100), (i.playerArmor = Math.max(i.playerArmor, 60))) : i.ensureDriveByLoanerWeapon(),
         this.crewWanted.length && this.spawnCrew(),
         i.emitHud());
     }
@@ -107639,7 +107644,7 @@ var fy = {
     }
     takeHit(e) {
       this.sinceHit = 0;
-      let t = Math.min(e * 0.3, this.hitBudget);
+      let t = Math.min(e * (this.e.activeMission?.def.category === `story` ? 0.3 : 0.6), this.hitBudget); // side jobs hit harder than the story, but standing still for a second is not death
       return ((this.hitBudget -= t), e > 0 ? t / e : 0);
     }
     update(e) {
@@ -107650,8 +107655,9 @@ var fy = {
         t.failMission(`You got booked.`);
         return;
       }
+      n.def.category !== `story` && (this.sinceHit = 0); // health only comes back on its own in the story
       ((this.sinceHit += e),
-        (this.hitBudget = Math.min(16, this.hitBudget + 12 * e)),
+        (this.hitBudget = n.def.category === `story` ? Math.min(16, this.hitBudget + 12 * e) : Math.min(24, this.hitBudget + 15 * e)),
         this.sinceHit > 4 && t.playerHealth > 0 && (t.playerHealth = Math.min(100, t.playerHealth + 16 * e)),
         this.updateSay(e));
       let r = this.steps[this.idx];
@@ -107662,7 +107668,8 @@ var fy = {
             ? t.failMission(`You were too late.`)
             : (this.tick(r, e), t.activeMission === n && this.updateBeacon(n.targetX, n.targetZ, n.stage !== `escape` && !this.scene)))
         : t.completeMission(
-            (function (e, t) {
+            z6jobs[n.def.id]?.done ??
+              (function (e, t) {
               return e === `story_07_armory_lick`
                 ? t.heist === `quiet`
                   ? `The war chest changed hands, and a page came with it.`
@@ -107693,7 +107700,7 @@ var fy = {
     }
     objective(e, t, n, r = null) {
       let i = this.e.activeMission;
-      ((i.objectiveText = e), (i.subHint = r), (i.targetX = t.x), (i.targetZ = t.z), (i.targetName = n), (i.stageLabel = `Chapter ${i.def.storyChapter}`));
+      ((i.objectiveText = e), (i.subHint = r), (i.targetX = t.x), (i.targetZ = t.z), (i.targetName = n), (i.stageLabel = i.def.storyChapter ? `Chapter ${i.def.storyChapter}` : i.def.kicker));
     }
     enter(e) {
       let t = this.e,
@@ -107712,7 +107719,7 @@ var fy = {
           break;
         case `goto`: {
           let t = this.place(e.at);
-          (this.objective(e.label, t, e.label, e.hint ?? null), e.time && (n.timeLeft = e.time), this.ensureCar(t, e.car));
+          (this.objective(e.label, t, e.label, e.hint ?? null), e.time && (n.timeLeft = e.time), this.ensureCar(t, e.car), z6coStage(this, e, t));
           break;
         }
         case `act`: {
@@ -107721,7 +107728,8 @@ var fy = {
             (n.stage = `interact_point`),
             (n.waypoints = [{ x: t.x, z: t.z, name: e.label, actionLabel: e.action }]),
             (n.waypointIdx = 0),
-            this.ensureCar(t));
+            this.ensureCar(t),
+            z6coStage(this, e, t));
           break;
         }
         case `kill`: {
@@ -107756,7 +107764,7 @@ var fy = {
           ((this.photosTaken = 0),
             (this.suspicion = 0),
             (this.photoCooldown = 0),
-            (this.photoActors = [...this.stage(e.cast, t.x, t.z, this.bestYaw(t.x, t.z)).values()]));
+            (this.photoActors = [...this.stage(e.cast, t.x, t.z, ((this.actAt = t), (this.actYaw = e.yaw ?? this.bestYaw(t.x, t.z)))).values()]));
           for (let e of this.photoActors) this.freezeProps(e);
           this.objective(e.label, t, e.label, `Get within 40 m, look at them, press [F]`);
           break;
@@ -107800,6 +107808,7 @@ var fy = {
         r = n.activeMission,
         i = n.playerX,
         a = n.playerZ;
+      if (e.t !== `photo`) for (let q of this.photoActors) this.animate(q, t, null, z6coActors(this));
       switch (e.t) {
         case `goto`: {
           let t = this.place(e.at);
@@ -107808,7 +107817,7 @@ var fy = {
         }
         case `act`:
           if (r.holdStarted) {
-            let o = Math.hypot(i - r.targetX, a - r.targetZ) < 9;
+            let o = z6coNear(n, r.targetX, r.targetZ, 9);
             if (
               (o && (r.holdProgress = Math.min(100, r.holdProgress + (t / (e.hold ?? 1)) * 100)),
               (r.objectiveText = o ? e.label : `Get back: ${e.label}`),
@@ -107892,6 +107901,7 @@ var fy = {
       return ((this.meter = a?.alive && Math.hypot(a.x - e.playerX, a.z - e.playerZ) < 70 ? { label: a.name, value: a.hp / a.maxHp, tone: `bad` } : null), i);
     }
     factionOf(e) {
+      if (hd.includes(e)) return e;
       let t = Qd(this.e.playerGang);
       return e === `apd` ? `apd` : e === `rival1` ? t.primaryRival : t.secondaryRival;
     }
@@ -107900,19 +107910,20 @@ var fy = {
         r = n.activeMission;
       this.bossId = null;
       let i = 0,
-        z6n = e.reduce((e, t) => e + t.n, 0);
+        z6x = z6coExtra(),
+        z6n = e.reduce((e, t) => e + t.n, 0) + z6x * e.length;
       this.bossSquadTotal = 0;
       for (let a of e) {
         let e = this.place(a.at),
           o = this.factionOf(a.side),
           s = o === `apd` ? [`Officer`] : gd[o].npcNames;
-        for (let c = 0; c < a.n; c++, i++) {
+        for (let c = 0; c < a.n + (a.boss ? 0 : z6x); c++, i++) {
           let c = i * 2.399 + this.wave * 1.1,
             l = (a.spread ?? 8) * (t ? 1 : 0.55 + 0.45 * ((i * 0.618) % 1)),
             u = (t && z6waveSpot(this, e, i, z6n, this.wave, l)) || this.clearSpot(e.x + Math.cos(c) * l, e.z + Math.sin(c) * l, 0.7, !0),
             d = 301 + i + this.idx * 7;
           d % 6 == 2 && d++;
-          let f = n.spawnMissionNpc(o, u.x, u.z, a.boss ?? s[i % s.length], a.weapon, a.hp, `target`, d);
+          let f = n.spawnMissionNpc(o, u.x, u.z, a.boss ?? s[i % s.length], a.weapon, a.hp, `target`, a.seed ?? d);
           (this.settle(f, u),
             (f.homeX = e.x),
             (f.homeZ = e.z),
@@ -107957,7 +107968,7 @@ var fy = {
       for (let e of py) Math.abs(o.x - e) < c && ((c = Math.abs(o.x - e)), (s = 0));
       for (let e of my) Math.abs(o.z - e) < c && ((c = Math.abs(o.z - e)), (s = Math.PI / 2));
       let l = a.spawnMissionCrewVehicle(o.x, o.z, s, e, r);
-      return ((l.hp = i), (l.maxHp = i), (a.lastPlayerVehicleId = l.id), l);
+      return ((l.hp = i), (l.maxHp = i), (l.z6c = r), (a.lastPlayerVehicleId = l.id), l);
     }
     ensureCar(e, t = `charger`, n = !1) {
       let r = this.e;
@@ -108150,8 +108161,9 @@ var fy = {
       } else r.lost > 10 && n.failMission(`${e} got away.`);
     }
     aimedRunner(e, t, n, r) {
-      let i = this.runner?.car;
-      if (!i || this.steps[this.idx]?.t !== `chase`) return null;
+      let z6g = z6coCar(this.e),
+        i = z6g ?? this.runner?.car;
+      if (!i || (!z6g && this.steps[this.idx]?.t !== `chase`)) return null;
       let a = i.x - e,
         o = i.z - t,
         s = Math.hypot(a, o),
@@ -108180,7 +108192,7 @@ var fy = {
       ((this.suspicion = F.clamp(this.suspicion + (i ? 0.4 : -0.15) * t, 0, 1)),
         (this.meter = { label: `Suspicion`, value: this.suspicion, tone: this.suspicion > 0.5 ? `bad` : `warn` }),
         (r.objectiveText = `${this.steps[this.idx].label} (${this.photosTaken}/${e})`),
-        this.suspicion >= 1 ? n.failMission(`Coles saw you.`) : this.photosTaken >= e && this.photoCooldown <= 0 && this.next());
+        this.suspicion >= 1 ? n.failMission(r.def.category === `story` ? `Coles saw you.` : `They saw you looking.`) : this.photosTaken >= e && this.photoCooldown <= 0 && this.next());
     }
     prompt() {
       let e = this.e,
@@ -108193,6 +108205,7 @@ var fy = {
           ? null
           : { kind: `mission_action`, label: `Start: ${t.title}`, sublabel: `Story · Chapter ${t.storyChapter} of ${ef.length}` };
       }
+      if (t.z6co) return z6coPrompt(e, t);
       let n = this.steps[this.idx];
       return n?.t === `photo`
         ? this.photoReady()
@@ -108209,7 +108222,8 @@ var fy = {
         let t = this.nextChapter();
         return t && this.prompt() ? (e.startMission(t.id), !0) : !1;
       }
-      if (t.def.category !== `story`) return !1;
+      if (!z6sc(t.def)) return !1;
+      if (t.z6co) return z6coAct(e, t);
       let n = this.steps[this.idx];
       return (
         n?.t === `photo` && this.photoReady()
@@ -108221,7 +108235,7 @@ var fy = {
                 (t.holdProgress = 1),
                 e.sound.playUiConfirm(),
                 n.ambush && ((this.wave = 0), this.spawnSquads(n.ambush, !0), e.sound.playEventWarning()))
-              : (e.sound.playPickup(`cash`), (e.playerCash += 60), this.next())),
+              : (t.def.category === `story` && (e.sound.playPickup(`cash`), (e.playerCash += 60)), this.next())),
         e.emitHud(),
         !0
       );
@@ -108269,6 +108283,7 @@ var fy = {
       e && e.def.category === `story` && (this.failed = { id: e.def.id, steps: this.steps, cp: this.cpIdx, crew: [...this.crewWanted] });
     }
     cleanupStep() {
+      z6jobSafe(this, 0);
       this.runner &&= (this.dropCar(this.runner.car), null);
       for (let e of this.photoActors) e.rig.root.visible = !1;
       ((this.photoActors = []), (this.stolenId = null), (this.bossId = null), (this.meter = null));
@@ -108318,7 +108333,9 @@ var fy = {
     }
     rigFor(e) {
       let t = this.e,
-        n = sy(e, t.playerGang, t.streetAlias);
+        z6r = z6coRig(t, e);
+      if (z6r) return z6r;
+      let n = sy(e, t.playerGang, t.streetAlias);
       if (e === `you`) return { rig: t.playerRig, name: n.name, faction: n.faction, owned: !1 };
       let r = `${n.faction}:${n.seed}:${n.weapon}`,
         i = this.rigCache.get(r);
@@ -108379,6 +108396,7 @@ var fy = {
     }
     play(e, t) {
       let n = this.e;
+      e = z6coScene(this, e);
       n.storyFade = 1;
       let r = {
         spec: e,
@@ -108435,10 +108453,11 @@ var fy = {
       let r = n.at === `here` ? this.clearSpot(t.playerX, t.playerZ, 2.2, !0) : this.place(n.at);
       ((e.ox = r.x),
         (e.oz = r.z),
-        (e.yaw = this.bestYaw(r.x, r.z)),
+        (e.yaw = n.yaw ?? this.bestYaw(r.x, r.z)),
         n.cast.you && (t.drivingVehicle && t.exitCurrentVehicle(!0), (t.activeEmote = `none`)),
-        (e.actors = this.stage(n.cast, r.x, r.z, e.yaw)));
-      let i = e.actors.get(`you`);
+        (e.actors = this.stage(n.cast, r.x, r.z, e.yaw)),
+        n.prop && z6jobSafe(this, 1, r.x, r.z, e.yaw));
+      let i = e.actors.get(z6coSelf());
       if ((i && ((t.playerX = i.x), (t.playerZ = i.z), (t.playerY = N0(i.x, i.z)), (t.playerYaw = i.yaw)), t.setStoryBystandersHidden(r.x, r.z, 13), n.car)) {
         let i = this.mark(r.x, r.z, e.yaw, n.car.at),
           a = t.resolveHorizontalCollisions(i.x, i.z, 2.3, 1.75);
@@ -108901,7 +108920,7 @@ var fy = {
       let r = t.spec.beats[t.beat],
         i = t.choosing || !r?.line ? null : (r.who ?? null);
       for (let n of t.actors.values()) this.animate(n, e, i ?? null);
-      let a = t.actors.get(`you`);
+      let a = t.actors.get(z6coSelf());
       if ((a && ((n.playerX = a.x), (n.playerZ = a.z), (n.playerYaw = a.yaw), (n.playerY = N0(a.x, a.z))), t.car && t.carV > 0)) {
         t.carV = Math.min(24, t.carV + 13 * e);
         let r = t.car.position.x - Math.sin(t.carYaw) * t.carV * e,
@@ -134166,7 +134185,7 @@ var Wy = new L(),
           ((i.progress = r.goal),
           (i.unlocked = !0),
           this.sound.playLevelUpChime(),
-          this.pushCombatPopup(`TROPHY: ${r.title}`, `Claim in RP Hub [U]`, `#facc15`)),
+          this.pushCombatPopup(`TROPHY: ${r.title}`, `#facc15`, `Claim in RP Hub [U]`)),
         Ud(this.megaCareer));
     }
     advanceDailyContract(e, t = 1) {
@@ -137903,7 +137922,8 @@ var Wy = new L(),
         t.inMag === 0 && t.reserve > 0 && this.startReload());
     }
     damageNpc(e, t, n, r, i, a, o = !1, s, c, l) {
-      if (e.z6net) return (z6olHit(this, e, t, n, i, a, c, l), !1);
+      if (e.z6net) return (z6olHit(this, e, t, n, i, a, c, l, r), !1);
+      if (e.z6gh) return (z6coHit(this, e, t, n, i, a, c, l), !1);
       if (!e.alive) return !1;
       ((e.hp -= t), (e.hitFlashTimer = 0.12));
       let z6hx = e.x - (c ?? this.playerX),
@@ -138055,7 +138075,6 @@ var Wy = new L(),
           e.isCivilian || this.spawnPickup(e.x, e.z, e.isApd || Math.random() < 0.48 ? `armor` : `cash`),
           e.isEventNpc && this.activeStreetEvent && e.eventId === this.activeStreetEvent.id && this.checkStreetEventSquadCleared(),
           this.activeHustle && this.activeHustle.type === `hit_contract` && this.activeHustleTargetNpcId === e.id && this.completeActiveHustle(),
-          this.activeMission && this.handleMissionTargetKilled(e),
           this.emitHud(),
           !0
         );
@@ -138073,7 +138092,7 @@ var Wy = new L(),
     }
     damagePlayer(e, t, n, r, i, a) {
       if (this.phase !== `playing` || this.activeCutscene) return;
-      let o = this.activeMission?.def.category === `story` ? this.story.takeHit(e) : 1,
+      let o = this.activeMission && !z6co.pvp && z6sc(this.activeMission.def) ? this.story.takeHit(e) : 1,
         s = (this.gritBuffTimer > 0 ? e * 0.75 : e) * o,
         c = s;
       if (this.playerArmor > 0) {
@@ -142233,8 +142252,9 @@ var Wy = new L(),
               }
             }
           }
-          for (let e = 0; e < this.npcs.length; e++) {
-            let t = this.npcs[e];
+          let z6l = _ ? z6coSeen(this) : this.npcs;
+          for (let e = 0; e < z6l.length; e++) {
+            let t = z6l[e];
             if (
               !t.alive ||
               t.isCivilian ||
@@ -142658,6 +142678,7 @@ var Wy = new L(),
         }
       }
       this.spawnTracer(n2, r2, o.tracerColor, 0.065);
+      e.z6i && z6coShot(e, r2);
       let f = e.crouching ? 0.08 : 0,
         z6lv = e.isApd ? this.getWantedLevel() : 0,
         p = e.isApd ? 0.46 + z6lv * 0.045 : 0.66,
@@ -144573,6 +144594,7 @@ var Wy = new L(),
     cancelActiveMission() {
       if (!this.activeMission) return;
       let e = this.activeMission.def.title;
+      z6coLeave(this);
       (this.story.abort(),
         this.cleanupCutsceneTempNpcs(),
         this.clearActiveMissionState(),
@@ -144765,7 +144787,7 @@ var Wy = new L(),
         crewOnFootCount: i,
         canDriveByShoot: !!(this.drivingVehicle && this.hasAnyOwnedWeapon()),
         rivalGang: e.rivalGang,
-        ...(e.def.category === `story` ? this.story.missionExtras() : null),
+        ...(z6sc(e.def) ? this.story.missionExtras() : null),
       };
     }
     chooseCutsceneOption(e) {
@@ -144868,6 +144890,7 @@ var Wy = new L(),
           isMissionNpc: !0,
           missionRole: o,
           inMissionVehicle: !1,
+          z6seed: s,
         };
       return ((f || o === `buyer` || o === `plug`) && (m.rig.weaponMount.visible = !1), this.npcs.push(m), this.npcById.set(c, m), m);
     }
@@ -144885,7 +144908,7 @@ var Wy = new L(),
     clearActiveMissionState() {
       if (!this.activeMission) return;
       let e = this.activeMission;
-      e.def.category === `story` && this.story.abort();
+      z6sc(e.def) && this.story.abort();
       for (let t of e.crewPassengerMeshes) t.parent?.remove(t);
       e.crewPassengerMeshes = [];
       for (let t of [...e.targetNpcIds, ...e.crewNpcIds, ...e.extraNpcIds]) this.removeMissionNpc(t);
@@ -144983,7 +145006,7 @@ var Wy = new L(),
           d = s.position;
         (d.set(d.x + c, d.y + l, d.z + u), i.add(s), t.crewPassengerMeshes.push(s), r++);
       }
-      if (r > 0 && t.def.category === `story`) (this.sound.playCarDoor(!0), this.emitHud());
+      if (r > 0 && z6sc(t.def)) (this.sound.playCarDoor(!0), this.emitHud());
       else if (r > 0) {
         let e = Zd(this.playerGang);
         (this.sound.playCarDoor(!0),
@@ -145063,7 +145086,7 @@ var Wy = new L(),
       (this.camera.getWorldDirection(s), s.normalize());
       let c = null,
         l = 0.86;
-      for (let e of this.npcs) {
+      for (let e of z6olAll(this)) {
         if (!e.alive || e.inMissionVehicle || e.faction === this.playerGang || e.isCivilian) continue;
         let t = e.x - o.x,
           n = e.y + 1.15 - o.y,
@@ -145144,6 +145167,7 @@ var Wy = new L(),
       }
       let t = rf.find((t) => t.id === e);
       if (!t) return;
+      z6coLeave(this);
       if (z6ol.play && t.category === `story`) return void this.showBanner(`Story missions are off online · side jobs are on your phone [P]`);
       let n = af(t, this.playerRep, Array.from(this.completedMissionIds));
       if (!n.available) {
@@ -145158,691 +145182,13 @@ var Wy = new L(),
         this.clearActiveMissionState(),
         (this.activeHustle = null),
         this.hustleBeaconGroup && (this.hustleBeaconGroup.visible = !1));
-      let r = gd[this.playerGang],
-        i = Zd(this.playerGang),
-        a = $d(this.playerGang);
-      Qd(this.playerGang).bigHomie;
-      let o = i[0],
-        s = i[1],
-        c = i[2],
-        l = this.map.hideouts.find((e) => e.gang === this.playerGang),
-        u = l ? l.x : r.spawnCenter.x,
-        d = l ? l.z : r.spawnCenter.z,
-        f = this.pickRivalGang(),
-        p = gd[f],
-        m = parseInt(t.accentHex.replace(`#`, ``), 16) || 0xfacc15;
-      if (
-        (this.missionBeaconMat && this.missionBeaconMat.color.setHex(m), this.missionRingMat && this.missionRingMat.color.setHex(m), t.category === `story`)
-      ) {
-        this.story.begin(t.id);
-        return;
-      }
-      if (t.category === `driveby`) {
-        this.ensureDriveByLoanerWeapon();
-        let e = t.id === `driveby_four_deep`,
-          n = -Math.sin(this.playerYaw),
-          a = -Math.cos(this.playerYaw),
-          l = Math.cos(this.playerYaw),
-          u = -Math.sin(this.playerYaw),
-          d = F.clamp(this.playerX + n * 6.4, -286, m2),
-          m = F.clamp(this.playerZ + a * 6.4, -232, h2),
-          h = this.spawnMissionCrewVehicle(d, m, this.playerYaw + Math.PI * 0.5, e ? `suv` : `charger`),
-          g = [],
-          _ = [
-            [-1.65, 3.2],
-            [0, 3.55],
-            [1.65, 3.2],
-          ];
-        for (let e = 0; e < 3; e++) {
-          let t = i[e],
-            [r, o] = _[e],
-            s = this.playerX + n * o + l * r,
-            c = this.playerZ + a * o + u * r,
-            d = this.spawnMissionNpc(this.playerGang, s, c, t.name, t.weaponId, 155, `crew`, t.variantSeed);
-          ((d.yaw = Math.atan2(-(this.playerX - d.x), -(this.playerZ - d.z))),
-            d.rig.root.rotation.set(0, d.yaw, 0),
-            (d.rig.weaponMount.visible = !0),
-            (d.rig.weaponRig.group.visible = !0),
-            g.push(d.id));
-        }
-        let v = p.spawnCenter.x + (Math.random() - 0.5) * 26,
-          y = p.spawnCenter.z + (Math.random() - 0.5) * 26,
-          b = e ? 4 : 3,
-          x = [];
-        for (let t = 0; t < b; t++) {
-          let n = (t / b) * Math.PI * 2,
-            r = v + Math.cos(n) * (4.2 + (t % 2) * 2.5),
-            i = y + Math.sin(n) * (4.2 + (t % 2) * 2.5),
-            a = t === 0 && e ? `${p.npcNames[0]} (Captain)` : p.npcNames[t % p.npcNames.length],
-            o = this.spawnMissionNpc(f, r, i, a, t === 0 ? `draco` : `glock_switch`, t === 0 && e ? 170 : 100, `target`, 50 + t);
-          x.push(o.id);
-        }
-        this.activeMission = {
-          def: t,
-          stage: `board_whip`,
-          stageLabel: `Load Up 4-Deep`,
-          objectiveText: `Get in the ${h.name} [F] with ${o.nickname}, ${s.nickname} & ${c.nickname}`,
-          subHint: `All 3 main crew members load up strapped with you`,
-          targetX: h.x,
-          targetZ: h.z,
-          targetName: `${p.blockName} (${p.shortName})`,
-          escapeOriginX: v,
-          escapeOriginZ: y,
-          escapeRadius: 68,
-          waypoints: [],
-          waypointIdx: 0,
-          targetNpcIds: x,
-          crewNpcIds: g,
-          extraNpcIds: [],
-          crewVehicleId: h.id,
-          crewPassengerMeshes: [],
-          crewFireCooldown: 0.4,
-          playerDriveByCooldown: 0,
-          holdProgress: 0,
-          holdDuration: 0,
-          holdStarted: !1,
-          rollupCutscenePlayed: !1,
-          midCutscenePlayed: !1,
-          timeLeft: 320,
-          rivalGang: f,
-          bonusCashEarned: 0,
-        };
-        let S = N0(this.playerX, this.playerZ),
-          C = N0(v, y),
-          w = this.playerX - n * 2.4 + l * 3.1,
-          T = this.playerZ - a * 2.4 + u * 3.1,
-          E = this.playerX + n * 0.4 + l * 4.3,
-          D = this.playerZ + a * 0.4 + u * 4.3,
-          O = this.playerX + n * 2.6,
-          ee = this.playerZ + a * 2.6,
-          k = N0(O, ee);
-        this.playCutscene(
-          t.kicker,
-          t.title,
-          `${r.name} · 4-Deep Slide`,
-          [
-            {
-              duration: 3.5,
-              startPos: [w, Math.max(S, O0(w, T)) + 1.72, T],
-              endPos: [E, Math.max(S, O0(E, D)) + 1.65, D],
-              startLook: [O, k + 1.38, ee],
-              endLook: [h.x, O0(h.x, h.z) + 1.32, h.z],
-              fov: 46,
-              speaker: o.name,
-              speakerFaction: this.playerGang,
-              line: uf(e ? `jobSpinDeep` : `jobSpin`, this.playerGang, f),
-            },
-            {
-              duration: 2.8,
-              startPos: [v - 7.8, C + 2.5, y + 7.4],
-              endPos: [v + 5.8, C + 1.9, y + 6.2],
-              startLook: [v, C + 1.35, y],
-              endLook: [v, C + 1.35, y],
-              fov: 44,
-              speaker: s.name,
-              speakerFaction: this.playerGang,
-              line: uf(`jobSpinGo`, this.playerGang),
-            },
-          ],
-          () => {
-            this.drivingVehicle && this.boardCrewIntoVehicle(this.drivingVehicle);
-          },
-        );
-        return;
-      }
-      if (t.category === `robbery`) {
-        if (t.robberySubtype === `store`) {
-          this.ensureDriveByLoanerWeapon();
-          let e = this.map.stores.filter((e) => !e.isHideout),
-            n = e[Math.floor(Math.random() * e.length)] ?? this.map.stores[0],
-            r = O0(n.x, n.z),
-            i = this.spawnMissionNpc(
-              this.playerGang,
-              this.playerX + Math.cos(this.playerYaw) * 1.4 - Math.sin(this.playerYaw) * 2.2,
-              this.playerZ - Math.sin(this.playerYaw) * 1.4 - Math.cos(this.playerYaw) * 2.2,
-              o.name,
-              o.weaponId,
-              155,
-              `crew`,
-              o.variantSeed,
-            );
-          this.activeMission = {
-            def: t,
-            stage: `interact_point`,
-            stageLabel: `Hit The Store`,
-            objectiveText: `Slide with ${o.name} to ${n.name} and stick up the counter [F]`,
-            subHint: `${o.nickname} rides in any whip with you & covers you on foot · [H] Ski Mask`,
-            targetX: n.x,
-            targetZ: n.z,
-            targetName: n.name,
-            escapeOriginX: n.x,
-            escapeOriginZ: n.z,
-            escapeRadius: 38,
-            waypoints: [{ x: n.x, z: n.z, name: n.name, actionLabel: `Stick Up ${n.name}` }],
-            waypointIdx: 0,
-            targetNpcIds: [],
-            crewNpcIds: [i.id],
-            extraNpcIds: [],
-            crewVehicleId: null,
-            crewPassengerMeshes: [],
-            crewFireCooldown: 0,
-            playerDriveByCooldown: 0,
-            holdProgress: 0,
-            holdDuration: 3,
-            holdStarted: !1,
-            rollupCutscenePlayed: !1,
-            midCutscenePlayed: !1,
-            timeLeft: 260,
-            rivalGang: f,
-            bonusCashEarned: 0,
-          };
-          let a = this.stageThirdPersonCutsceneBriefing(1, [i.id]);
-          this.playCutscene(
-            t.kicker,
-            t.title,
-            `${n.name} · With ${o.name}`,
-            [
-              {
-                duration: 3.1,
-                startPos: a.startPos,
-                endPos: a.endPos,
-                startLook: a.startLook,
-                endLook: a.endLook,
-                fov: 45,
-                speaker: o.name,
-                speakerFaction: this.playerGang,
-                line: uf(`jobStore`, this.playerGang),
-              },
-              {
-                duration: 2.4,
-                startPos: [n.x + 8.5, r + 2.5, n.z + 8.2],
-                endPos: [n.x + 5.2, r + 1.9, n.z + 5.2],
-                startLook: [n.x, r + 1.5, n.z],
-                endLook: [n.x, r + 1.4, n.z],
-                fov: 46,
-                speaker: this.streetAlias || `You`,
-                speakerFaction: this.playerGang,
-                line: uf(`jobStoreMe`, this.playerGang),
-              },
-            ],
-            () => {
-              this.drivingVehicle && this.boardCrewIntoVehicle(this.drivingVehicle);
-            },
-            a.tempNpcIds,
-          );
-          return;
-        }
-        if (t.robberySubtype === `house`) {
-          this.ensureDriveByLoanerWeapon();
-          let e = [
-              [-168, -82, `Kirkwood Brick Crib`],
-              [164, -76, `West End Two-Story House`],
-              [-172, 74, `East Lake Trap House`],
-              [158, 86, `Cascade Ave Brick Home`],
-            ],
-            [n, r, i] = e[Math.floor(Math.random() * e.length)],
-            a = O0(n, r),
-            s = this.spawnMissionNpc(
-              this.playerGang,
-              this.playerX + Math.cos(this.playerYaw) * 1.4 - Math.sin(this.playerYaw) * 2.2,
-              this.playerZ - Math.sin(this.playerYaw) * 1.4 - Math.cos(this.playerYaw) * 2.2,
-              o.name,
-              o.weaponId,
-              155,
-              `crew`,
-              o.variantSeed,
-            );
-          this.activeMission = {
-            def: t,
-            stage: `interact_point`,
-            stageLabel: `Breach Crib`,
-            objectiveText: `Slide with ${o.name} to ${i} and kick in the door [F]`,
-            subHint: `${o.nickname} slides with you in cars & on foot · Sweep 3 cash duffels`,
-            targetX: n,
-            targetZ: r,
-            targetName: i,
-            escapeOriginX: n,
-            escapeOriginZ: r,
-            escapeRadius: 40,
-            waypoints: [
-              { x: n, z: r, name: `${i} Front Door`, actionLabel: `Kick In Front Door` },
-              { x: n + 5.8, z: r - 4.4, name: `Living Room Safe`, actionLabel: `Crack Living Room Safe` },
-              { x: n - 5.2, z: r + 4.8, name: `Back Porch Duffel`, actionLabel: `Grab Back Porch Duffel` },
-              { x: n + 1.5, z: r + 6.5, name: `Garage Stash Box`, actionLabel: `Loot Garage Stash Box` },
-            ],
-            waypointIdx: 0,
-            targetNpcIds: [],
-            crewNpcIds: [s.id],
-            extraNpcIds: [],
-            crewVehicleId: null,
-            crewPassengerMeshes: [],
-            crewFireCooldown: 0,
-            playerDriveByCooldown: 0,
-            holdProgress: 0,
-            holdDuration: 0,
-            holdStarted: !1,
-            rollupCutscenePlayed: !1,
-            midCutscenePlayed: !1,
-            timeLeft: 300,
-            rivalGang: f,
-            bonusCashEarned: 0,
-          };
-          let c = this.stageThirdPersonCutsceneBriefing(1, [s.id]);
-          this.playCutscene(
-            t.kicker,
-            t.title,
-            `${i} · With ${o.name}`,
-            [
-              {
-                duration: 3.1,
-                startPos: c.startPos,
-                endPos: c.endPos,
-                startLook: c.startLook,
-                endLook: c.endLook,
-                fov: 45,
-                speaker: o.name,
-                speakerFaction: this.playerGang,
-                line: uf(`jobHouse`, this.playerGang),
-              },
-              {
-                duration: 2.4,
-                startPos: [n + 9.5, a + 2.8, r + 9],
-                endPos: [n + 6.2, a + 2, r + 6.5],
-                startLook: [n, a + 1.7, r],
-                endLook: [n, a + 1.5, r],
-                fov: 46,
-                speaker: this.streetAlias || `You`,
-                speakerFaction: this.playerGang,
-                line: uf(`jobHouseMe`, this.playerGang),
-              },
-            ],
-            () => {
-              this.drivingVehicle && this.boardCrewIntoVehicle(this.drivingVehicle);
-            },
-            c.tempNpcIds,
-          );
-          return;
-        }
-        if (t.robberySubtype === `opps`) {
-          this.ensureDriveByLoanerWeapon();
-          let e = p.spawnCenter.x + (Math.random() - 0.5) * 32,
-            n = p.spawnCenter.z + (Math.random() - 0.5) * 32,
-            r = O0(e, n),
-            i = `${p.npcNames[0]} (Iced-Out Lt.)`,
-            a = this.spawnMissionNpc(f, e, n, i, `arp`, 150, `target`, 81),
-            c = this.spawnMissionNpc(f, e + 3.8, n + 2.4, `${p.npcNames[2]} (Guard)`, `glock_switch`, 90, `guard`, 82);
-          this.activeMission = {
-            def: t,
-            stage: `eliminate_targets`,
-            stageLabel: `Take Down Opp`,
-            objectiveText: `Eliminate ${i} on ${p.blockName} to run his pockets`,
-            subHint: `Drop the marked lieutenant to snatch his chain, cash & Street Rep`,
-            targetX: a.x,
-            targetZ: a.z,
-            targetName: i,
-            escapeOriginX: e,
-            escapeOriginZ: n,
-            escapeRadius: 62,
-            waypoints: [],
-            waypointIdx: 0,
-            targetNpcIds: [a.id],
-            crewNpcIds: [],
-            extraNpcIds: [c.id],
-            crewVehicleId: null,
-            crewPassengerMeshes: [],
-            crewFireCooldown: 0,
-            playerDriveByCooldown: 0,
-            holdProgress: 0,
-            holdDuration: 0,
-            holdStarted: !1,
-            rollupCutscenePlayed: !1,
-            midCutscenePlayed: !1,
-            timeLeft: 280,
-            rivalGang: f,
-            bonusCashEarned: 0,
-          };
-          let l = this.stageThirdPersonCutsceneBriefing(2);
-          this.playCutscene(
-            t.kicker,
-            t.title,
-            `${p.shortName} Target`,
-            [
-              {
-                duration: 2.9,
-                startPos: l.startPos,
-                endPos: l.endPos,
-                startLook: l.startLook,
-                endLook: l.endLook,
-                fov: 45,
-                speaker: s.name,
-                speakerFaction: this.playerGang,
-                line: uf(`jobChain`, this.playerGang, f),
-              },
-              {
-                duration: 2.6,
-                startPos: [a.x + 6.5, r + 2.1, a.z + 6.8],
-                endPos: [a.x + 3.4, r + 1.65, a.z + 3.8],
-                startLook: [a.x, r + 1.4, a.z],
-                endLook: [a.x, r + 1.45, a.z],
-                fov: 44,
-                speaker: o.name,
-                speakerFaction: this.playerGang,
-                line: uf(`jobChainGo`, this.playerGang),
-              },
-            ],
-            void 0,
-            l.tempNpcIds,
-          );
-          return;
-        }
-        this.ensureDriveByLoanerWeapon();
-        let e = this.map.hideouts.find((e) => e.gang === f),
-          n = e ? e.x : p.spawnCenter.x,
-          r = e ? e.z + 10 : p.spawnCenter.z,
-          i = O0(n, r),
-          a = [];
-        for (let e = 0; e < 3; e++) {
-          let t = (e / 3) * Math.PI * 2,
-            i = this.spawnMissionNpc(
-              f,
-              n + Math.cos(t) * 6.5,
-              r + Math.sin(t) * 6.5,
-              `${p.npcNames[e % p.npcNames.length]} (Turf Guard)`,
-              e % 2 == 0 ? `draco` : `arp`,
-              110,
-              `target`,
-              90 + e,
-            );
-          a.push(i.id);
-        }
-        this.activeMission = {
-          def: t,
-          stage: `eliminate_targets`,
-          stageLabel: `Clear Rival Turf`,
-          objectiveText: `Clear 3 ${p.shortName} defenders guarding their Turf Stash`,
-          subHint: `Press [G] anytime to rally homies to push with you`,
-          targetX: n,
-          targetZ: r,
-          targetName: `${p.blockName} Turf Vault`,
-          escapeOriginX: u,
-          escapeOriginZ: d,
-          escapeRadius: 0,
-          waypoints: [{ x: n, z: r, name: `${p.shortName} Turf Vault`, actionLabel: `Crack Turf Stash Vault` }],
-          waypointIdx: 0,
-          targetNpcIds: a,
-          crewNpcIds: [],
-          extraNpcIds: [],
-          crewVehicleId: null,
-          crewPassengerMeshes: [],
-          crewFireCooldown: 0,
-          playerDriveByCooldown: 0,
-          holdProgress: 0,
-          holdDuration: 3.5,
-          holdStarted: !1,
-          rollupCutscenePlayed: !1,
-          midCutscenePlayed: !1,
-          timeLeft: 340,
-          rivalGang: f,
-          bonusCashEarned: 0,
-        };
-        let l = this.stageThirdPersonCutsceneBriefing(3);
-        this.playCutscene(
-          t.kicker,
-          t.title,
-          p.blockName,
-          [
-            {
-              duration: 3.1,
-              startPos: l.startPos,
-              endPos: l.endPos,
-              startLook: l.startLook,
-              endLook: l.endLook,
-              fov: 46,
-              speaker: o.name,
-              speakerFaction: this.playerGang,
-              line: uf(`jobVault`, this.playerGang, f),
-            },
-            {
-              duration: 2.6,
-              startPos: [n - 10.5, i + 3.2, r + 10.2],
-              endPos: [n + 6.5, i + 2.2, r + 7.4],
-              startLook: [n, i + 1.4, r],
-              endLook: [n, i + 1.4, r],
-              fov: 46,
-              speaker: c.name,
-              speakerFaction: this.playerGang,
-              line: uf(`jobVaultGo`, this.playerGang),
-            },
-          ],
-          void 0,
-          l.tempNpcIds,
-        );
-        return;
-      }
-      if (t.category === `store_run`) {
-        let e = [...this.map.stores.filter((e) => !e.isHideout)].sort((e, t) => Math.hypot(e.x - u, e.z - d) - Math.hypot(t.x - u, t.z - d)),
-          n = e[0] ?? this.map.stores[0],
-          i = e[1] ?? e[0] ?? this.map.stores[0],
-          a = t.id === `store_run_late_night`,
-          s = a
-            ? [
-                { x: n.x, z: n.z, name: n.name, actionLabel: `Pick Up Crew Bags at ${n.name}` },
-                { x: i.x, z: i.z, name: i.name, actionLabel: `Grab Wings & Drinks at ${i.name}` },
-              ]
-            : [{ x: n.x, z: n.z, name: n.name, actionLabel: `Pick Up OG's Order at ${n.name}` }],
-          c = O0(n.x, n.z);
-        this.activeMission = {
-          def: t,
-          stage: `interact_point`,
-          stageLabel: `Store Run`,
-          objectiveText: `Run to ${n.name} and pick up ${o.nickname}'s order [F]`,
-          subHint: `Low-rank errand · Earn Rep fast to unlock Shooter rank & Drug Dealing`,
-          targetX: n.x,
-          targetZ: n.z,
-          targetName: n.name,
-          escapeOriginX: u,
-          escapeOriginZ: d,
-          escapeRadius: 0,
-          waypoints: s,
-          waypointIdx: 0,
-          targetNpcIds: [],
-          crewNpcIds: [],
-          extraNpcIds: [],
-          crewVehicleId: null,
-          crewPassengerMeshes: [],
-          crewFireCooldown: 0,
-          playerDriveByCooldown: 0,
-          holdProgress: 0,
-          holdDuration: 0,
-          holdStarted: !1,
-          rollupCutscenePlayed: !1,
-          midCutscenePlayed: !1,
-          timeLeft: 240,
-          rivalGang: f,
-          bonusCashEarned: 0,
-        };
-        let l = this.stageThirdPersonCutsceneBriefing(3);
-        this.playCutscene(
-          t.kicker,
-          t.title,
-          `${r.blockName} Errand`,
-          [
-            {
-              duration: 3.1,
-              startPos: l.startPos,
-              endPos: l.endPos,
-              startLook: l.startLook,
-              endLook: l.endLook,
-              fov: 45,
-              speaker: o.name,
-              speakerFaction: this.playerGang,
-              line: uf(a ? `jobRunTwo` : `jobRun`, this.playerGang),
-            },
-            {
-              duration: 2.2,
-              startPos: [n.x + 8.5, c + 2.6, n.z + 8],
-              endPos: [n.x + 5, c + 1.9, n.z + 5.2],
-              startLook: [n.x, c + 1.4, n.z],
-              endLook: [n.x, c + 1.4, n.z],
-              fov: 47,
-              speaker: this.streetAlias || `You`,
-              speakerFaction: this.playerGang,
-              line: uf(`sayLess`, this.playerGang),
-            },
-          ],
-          void 0,
-          l.tempNpcIds,
-        );
-        return;
-      }
-      if (t.id === `drug_wholesale_connect`) {
-        let e = { x: -124, z: 148, name: `Southside Warehouse Alley (Plug Meet)` },
-          n = { x: 112, z: -84, name: `Midtown Strip Buyer #1`, actionLabel: `Deliver Wholesale Brick #1` },
-          r = { x: -88, z: -136, name: `Edgewood Plaza Buyer #2`, actionLabel: `Deliver Wholesale Brick #2` },
-          i = this.spawnMissionNpc(`civilian`, e.x, e.z, `ATL Plug (Wholesale)`, `glock_switch`, 140, `plug`, 140),
-          a = O0(e.x, e.z);
-        this.activeMission = {
-          def: t,
-          stage: `interact_point`,
-          stageLabel: `Meet The Plug`,
-          objectiveText: `Meet the Wholesale Plug at ${e.name} [F]`,
-          subHint: `Certified-rank trap operation · Expect rival hijackers after pickup`,
-          targetX: e.x,
-          targetZ: e.z,
-          targetName: e.name,
-          escapeOriginX: e.x,
-          escapeOriginZ: e.z,
-          escapeRadius: 0,
-          waypoints: [{ x: e.x, z: e.z, name: e.name, actionLabel: `Load Wholesale Brick Duffel` }, n, r],
-          waypointIdx: 0,
-          targetNpcIds: [],
-          crewNpcIds: [],
-          extraNpcIds: [i.id],
-          crewVehicleId: null,
-          crewPassengerMeshes: [],
-          crewFireCooldown: 0,
-          playerDriveByCooldown: 0,
-          holdProgress: 0,
-          holdDuration: 0,
-          holdStarted: !1,
-          rollupCutscenePlayed: !1,
-          midCutscenePlayed: !1,
-          timeLeft: 360,
-          rivalGang: f,
-          bonusCashEarned: 0,
-        };
-        let s = this.stageThirdPersonCutsceneBriefing(2);
-        this.playCutscene(
-          t.kicker,
-          t.title,
-          `Certified Wholesale Connect`,
-          [
-            {
-              duration: 2.9,
-              startPos: s.startPos,
-              endPos: s.endPos,
-              startLook: s.startLook,
-              endLook: s.endLook,
-              fov: 45,
-              speaker: o.name,
-              speakerFaction: this.playerGang,
-              line: uf(`jobPlug`, this.playerGang),
-            },
-            {
-              duration: 2.5,
-              startPos: [e.x + 6.8, a + 2.2, e.z + 6.6],
-              endPos: [e.x + 3.6, a + 1.65, e.z + 4],
-              startLook: [e.x, a + 1.35, e.z],
-              endLook: [e.x, a + 1.35, e.z],
-              fov: 46,
-              speaker: `ATL Plug`,
-              speakerFaction: `civilian`,
-              isRadio: !0,
-              line: uf(`plugWait`, this.playerGang),
-            },
-          ],
-          void 0,
-          s.tempNpcIds,
-        );
-        return;
-      }
-      let h = [
-          { x: 64, z: -64, name: `Midtown Corner Buyer`, actionLabel: `Make Street Handoff ($220)` },
-          { x: -74, z: 66, name: `Bouldercrest Alley Buyer`, actionLabel: `Make Street Handoff ($240)` },
-          { x: 18, z: 118, name: `Old Nat’l Plaza Buyer`, actionLabel: `Make Final Handoff ($280)` },
-        ],
-        g = [];
-      h.forEach((e, t) => {
-        let n = this.spawnMissionNpc(`civilian`, e.x, e.z, `${_d[(t * 3 + 2) % _d.length]} (Buyer)`, `glock_switch`, 85, `buyer`, 120 + t);
-        g.push(n.id);
-      });
-      let _ = O0(h[0].x, h[0].z);
-      this.activeMission = {
-        def: t,
-        stage: `interact_point`,
-        stageLabel: `Trap Handoffs (1/3)`,
-        objectiveText: `Slide to ${h[0].name} and make the handoff [F]`,
-        subHint: `Shooter-rank drug dealing · Stay strapped on the final drop`,
-        targetX: h[0].x,
-        targetZ: h[0].z,
-        targetName: h[0].name,
-        escapeOriginX: h[2].x,
-        escapeOriginZ: h[2].z,
-        escapeRadius: 42,
-        waypoints: h,
-        waypointIdx: 0,
-        targetNpcIds: [],
-        crewNpcIds: [],
-        extraNpcIds: g,
-        crewVehicleId: null,
-        crewPassengerMeshes: [],
-        crewFireCooldown: 0,
-        playerDriveByCooldown: 0,
-        holdProgress: 0,
-        holdDuration: 0,
-        holdStarted: !1,
-        rollupCutscenePlayed: !1,
-        midCutscenePlayed: !1,
-        timeLeft: 320,
-        rivalGang: f,
-        bonusCashEarned: 0,
-      };
-      let v = this.stageThirdPersonCutsceneBriefing(3);
-      this.playCutscene(
-        t.kicker,
-        t.title,
-        `${a.hype} Trap Motion`,
-        [
-          {
-            duration: 3,
-            startPos: v.startPos,
-            endPos: v.endPos,
-            startLook: v.startLook,
-            endLook: v.endLook,
-            fov: 45,
-            speaker: o.name,
-            speakerFaction: this.playerGang,
-            line: uf(`jobDrops`, this.playerGang),
-          },
-          {
-            duration: 2.2,
-            startPos: [h[0].x + 6.4, _ + 2.1, h[0].z + 6.4],
-            endPos: [h[0].x + 3.6, _ + 1.65, h[0].z + 3.8],
-            startLook: [h[0].x, _ + 1.35, h[0].z],
-            endLook: [h[0].x, _ + 1.35, h[0].z],
-            fov: 46,
-            speaker: c.name,
-            speakerFaction: this.playerGang,
-            line: uf(`jobDropsGo`, this.playerGang),
-          },
-        ],
-        void 0,
-        v.tempNpcIds,
-      );
+      let m = parseInt(t.accentHex.replace(`#`, ``), 16) || 0xfacc15;
+      (this.missionBeaconMat?.color.setHex(m), this.missionRingMat?.color.setHex(m));
+      z6coLaunch(this, t.id);
     }
     getMissionNearbyPrompt() {
       let e = this.activeMission;
-      if (!e || e.def.category === `story`) {
+      if (!e || z6sc(e.def)) {
         let t = this.story.prompt();
         if (t || e) return t;
       }
@@ -145875,527 +145221,13 @@ var Wy = new L(),
     }
     handleMissionAction() {
       if (!this.activeCutscene && this.story.action()) return;
-      let e = this.activeMission;
-      if (!e || this.activeCutscene) return;
-      let t = gd[this.playerGang],
-        n = gd[e.rivalGang],
-        r = Zd(this.playerGang);
-      if (e.def.id === `robbery_store` && e.stage === `interact_point`) {
-        let t = N0(this.playerX, this.playerZ),
-          n = -Math.sin(this.playerYaw),
-          i = -Math.cos(this.playerYaw),
-          a = Math.cos(this.playerYaw),
-          o = -Math.sin(this.playerYaw),
-          s = e.crewNpcIds[0] ? this.npcById.get(e.crewNpcIds[0]) : void 0;
-        if (s && s.alive && !s.inMissionVehicle) {
-          let e = this.resolveHorizontalCollisions(this.playerX + a * 1.35 + n * 0.25, this.playerZ + o * 1.35 + i * 0.25, 0.48, 1.75);
-          ((s.x = e.x),
-            (s.z = e.z),
-            (s.y = N0(e.x, e.z)),
-            (s.yaw = this.playerYaw),
-            s.rig.root.position.set(s.x, s.y, s.z),
-            s.rig.root.rotation.set(0, s.yaw, 0));
-        }
-        let c = this.playerX - n * 2.4 + a * 2.6,
-          l = this.playerZ - i * 2.4 + o * 2.6,
-          u = this.playerX + n * 0.8 + a * 2.8,
-          d = this.playerZ + i * 0.8 + o * 2.8;
-        this.playCutscene(
-          `Store Robbery`,
-          `Empty The Register`,
-          e.targetName,
-          [
-            {
-              duration: 2.6,
-              startPos: [c, Math.max(t, O0(c, l)) + 1.65, l],
-              endPos: [u, Math.max(t, O0(u, d)) + 1.55, d],
-              startLook: [this.playerX + a * 0.45, t + 1.38, this.playerZ + o * 0.45],
-              endLook: [this.playerX + a * 0.45, t + 1.4, this.playerZ + o * 0.45],
-              fov: 44,
-              speaker: this.streetAlias || `You`,
-              speakerFaction: this.playerGang,
-              line: uf(`robRegister`, this.playerGang),
-            },
-          ],
-          () => {
-            if (!this.activeMission) return;
-            ((this.activeMission.stage = `hold_point`),
-              (this.activeMission.stageLabel = `Bagging Cash`),
-              (this.activeMission.objectiveText = `Grab the register bag or leave ${e.targetName} range (${e.escapeRadius}m)`),
-              (this.activeMission.subHint = `${r[0].nickname} is covering the door — dip ${e.escapeRadius}m out to complete!`),
-              (this.activeMission.holdStarted = !0),
-              (this.activeMission.holdProgress = 0),
-              this.addWantedHeat(this.wearingMask ? 28 : 42),
-              this.triggerApdDispatch());
-            let t = this.spawnMissionNpc(e.rivalGang, e.targetX + 11, e.targetZ + 8, `Armed Security`, `glock_switch`, 90, `guard`, 201);
-            (this.activeMission.extraNpcIds.push(t.id), this.emitHud());
-          },
-        );
-      } else if (e.def.id === `robbery_house` && e.stage === `interact_point`) {
-        if (e.waypointIdx === 0) {
-          let t = N0(this.playerX, this.playerZ),
-            n = -Math.sin(this.playerYaw),
-            i = -Math.cos(this.playerYaw),
-            a = Math.cos(this.playerYaw),
-            o = -Math.sin(this.playerYaw),
-            s = e.crewNpcIds[0] ? this.npcById.get(e.crewNpcIds[0]) : void 0;
-          if (s && s.alive && !s.inMissionVehicle) {
-            let e = this.resolveHorizontalCollisions(this.playerX - a * 1.35 + n * 0.25, this.playerZ - o * 1.35 + i * 0.25, 0.48, 1.75);
-            ((s.x = e.x),
-              (s.z = e.z),
-              (s.y = N0(e.x, e.z)),
-              (s.yaw = this.playerYaw),
-              s.rig.root.position.set(s.x, s.y, s.z),
-              s.rig.root.rotation.set(0, s.yaw, 0));
-          }
-          let c = this.playerX - n * 2.5 - a * 2.6,
-            l = this.playerZ - i * 2.5 - o * 2.6,
-            u = this.playerX + n * 0.7 - a * 2.9,
-            d = this.playerZ + i * 0.7 - o * 2.9;
-          (this.sound.playDiveVault(!0),
-            this.playCutscene(
-              `House Robbery`,
-              `Kick-Door Breach`,
-              e.targetName,
-              [
-                {
-                  duration: 2.6,
-                  startPos: [c, Math.max(t, O0(c, l)) + 1.68, l],
-                  endPos: [u, Math.max(t, O0(u, d)) + 1.56, d],
-                  startLook: [this.playerX - a * 0.45, t + 1.38, this.playerZ - o * 0.45],
-                  endLook: [this.playerX - a * 0.45, t + 1.4, this.playerZ - o * 0.45],
-                  fov: 44,
-                  speaker: r[0].name,
-                  speakerFaction: this.playerGang,
-                  line: uf(`jobDoor`, this.playerGang),
-                },
-              ],
-              () => {
-                if (!this.activeMission) return;
-                this.activeMission.waypointIdx = 1;
-                let t = this.activeMission.waypoints[1];
-                ((this.activeMission.targetX = t.x),
-                  (this.activeMission.targetZ = t.z),
-                  (this.activeMission.targetName = t.name),
-                  (this.activeMission.stageLabel = `Sweep Stashes (1/3)`),
-                  (this.activeMission.objectiveText = `Grab ${t.name} [F]`),
-                  (this.activeMission.subHint = `2 armed house guards rushed out — ${r[0].nickname} is backing you up!`),
-                  this.addWantedHeat(this.wearingMask ? 24 : 36));
-                for (let t = 0; t < 2; t++) {
-                  let n = (t / 2) * Math.PI * 2 + 0.4,
-                    r = this.spawnMissionNpc(
-                      e.rivalGang,
-                      e.escapeOriginX + Math.cos(n) * 8.5,
-                      e.escapeOriginZ + Math.sin(n) * 8.5,
-                      `House Guard ${t + 1}`,
-                      t === 0 ? `shotgun` : `glock_switch`,
-                      95,
-                      `guard`,
-                      210 + t,
-                    );
-                  this.activeMission.extraNpcIds.push(r.id);
-                }
-                this.emitHud();
-              },
-            ));
-          return;
-        }
-        if ((this.sound.playPickup(`cash`), (this.dirtyCash += 120), (e.bonusCashEarned += 120), e.waypointIdx++, e.waypointIdx < e.waypoints.length)) {
-          let t = e.waypoints[e.waypointIdx];
-          ((e.targetX = t.x),
-            (e.targetZ = t.z),
-            (e.targetName = t.name),
-            (e.stageLabel = `Sweep Stashes (${e.waypointIdx}/${e.waypoints.length - 1})`),
-            (e.objectiveText = `Grab ${t.name} [F]`),
-            this.showBanner(`Stash Secured (+$120 Dirty Cash) · Next: ${t.name}`));
-        } else
-          ((e.stage = `escape`),
-            (e.stageLabel = `Get Clear`),
-            (e.objectiveText = `Escape ${e.escapeRadius}m away from ${e.def.title} scene`),
-            (e.subHint = `All 3 duffels secured — dip out before APD arrives!`),
-            this.showBanner(`All 3 House Duffels Grabbed — Get Clear of the Block!`));
-        this.emitHud();
-      } else if (e.def.id === `robbery_opps` && e.stage === `loot_target`) {
-        let t = O0(this.playerX, this.playerZ);
-        (this.sound.playPickup(`cash`),
-          this.playCutscene(
-            `Opp Robbery`,
-            `Chain Snatched`,
-            n.blockName,
-            [
-              {
-                duration: 2.2,
-                startPos: [this.playerX + 3.4, t + 1.85, this.playerZ + 3.4],
-                endPos: [this.playerX - 2.4, t + 1.55, this.playerZ + 3.1],
-                startLook: [this.playerX, t + 1.35, this.playerZ],
-                endLook: [this.playerX, t + 1.35, this.playerZ],
-                fov: 44,
-                speaker: this.streetAlias || `You`,
-                speakerFaction: this.playerGang,
-                line: uf(`gotChain`, this.playerGang),
-              },
-            ],
-            () => {
-              this.activeMission &&
-                ((this.activeMission.stage = `escape`),
-                (this.activeMission.stageLabel = `Escape Block`),
-                (this.activeMission.objectiveText = `Get ${e.escapeRadius}m clear of ${n.blockName}`),
-                (this.activeMission.subHint = `Rival backup alerted — get clear to lock the payout`),
-                this.addWantedHeat(22),
-                this.emitHud());
-            },
-          ));
-      } else if (e.def.id === `robbery_turf` && e.stage === `interact_point`) {
-        ((e.stage = `hold_point`),
-          (e.stageLabel = `Cracking Turf Vault`),
-          (e.objectiveText = `Hold near ${e.targetName} while cracking the safe`),
-          (e.subHint = `Rival counter-wave incoming — hold your ground!`),
-          (e.holdStarted = !0),
-          (e.holdProgress = 0),
-          this.sound.playReload(`start`));
-        let t = this.spawnMissionNpc(
-          e.rivalGang,
-          e.targetX + 15,
-          e.targetZ + 12,
-          `${n.npcNames[5 % n.npcNames.length]} (Counter-Wave)`,
-          `draco`,
-          105,
-          `guard`,
-          240,
-        );
-        (e.extraNpcIds.push(t.id), this.emitHud());
-      } else if (e.def.category === `store_run` && e.stage === `interact_point`) {
-        if ((this.sound.playPickup(`cash`), e.waypointIdx++, e.waypointIdx < e.waypoints.length)) {
-          let t = e.waypoints[e.waypointIdx];
-          ((e.targetX = t.x),
-            (e.targetZ = t.z),
-            (e.targetName = t.name),
-            (e.stageLabel = `Stop ${e.waypointIdx + 1}/${e.waypoints.length}`),
-            (e.objectiveText = `Next stop: ${t.name} [F]`),
-            this.showBanner(`Order Picked Up · Next Stop: ${t.name}`));
-        } else {
-          let r = this.map.hideouts.find((e) => e.gang === this.playerGang),
-            i = r ? r.x : t.spawnCenter.x,
-            a = r ? r.z + 4 : t.spawnCenter.z,
-            o = O0(this.playerX, this.playerZ),
-            s = this.spawnMissionNpc(e.rivalGang, this.playerX + 12, this.playerZ + 10, `${n.npcNames[3]} (Corner Boy)`, `glock_switch`, 75, `guard`, 260);
-          (e.extraNpcIds.push(s.id),
-            this.playCutscene(
-              `Store Run`,
-              `Bags Secured`,
-              `Head Back to HQ`,
-              [
-                {
-                  duration: 2.1,
-                  startPos: [this.playerX + 4.5, o + 2.1, this.playerZ + 4.5],
-                  endPos: [this.playerX + 2.8, o + 1.7, this.playerZ - 3.6],
-                  startLook: [this.playerX, o + 1.35, this.playerZ],
-                  endLook: [this.playerX, o + 1.35, this.playerZ],
-                  fov: 48,
-                  speaker: `Store Clerk`,
-                  speakerFaction: `civilian`,
-                  line: uf(`clerk`, this.playerGang),
-                },
-              ],
-              () => {
-                this.activeMission &&
-                  ((this.activeMission.stage = `deliver_return`),
-                  (this.activeMission.stageLabel = `Return to HQ`),
-                  (this.activeMission.targetX = i),
-                  (this.activeMission.targetZ = a),
-                  (this.activeMission.targetName = `${t.shortName} HQ`),
-                  (this.activeMission.objectiveText = `Deliver the store bags to your OG at ${t.shortName} HQ [F]`),
-                  (this.activeMission.subHint = `Outrun or drop anyone pressing you on the way back`),
-                  this.emitHud());
-              },
-            ));
-        }
-        this.emitHud();
-      } else if (e.def.category === `drug_dealing` && e.stage === `interact_point`) {
-        if (e.def.id === `drug_wholesale_connect`) {
-          if (e.waypointIdx === 0) {
-            let t = O0(e.targetX, e.targetZ);
-            this.playCutscene(
-              `Wholesale Connect`,
-              `Bricks Loaded`,
-              `Watch For Hijackers`,
-              [
-                {
-                  duration: 2.5,
-                  startPos: [e.targetX + 5.8, t + 2.2, e.targetZ + 5.4],
-                  endPos: [e.targetX - 4, t + 1.8, e.targetZ + 4.8],
-                  startLook: [e.targetX, t + 1.3, e.targetZ],
-                  endLook: [e.targetX, t + 1.3, e.targetZ],
-                  fov: 47,
-                  speaker: `ATL Plug`,
-                  speakerFaction: `civilian`,
-                  line: uf(`plugMeet`, this.playerGang, e.rivalGang),
-                },
-              ],
-              () => {
-                if (!this.activeMission) return;
-                this.activeMission.waypointIdx = 1;
-                let t = this.activeMission.waypoints[1];
-                ((this.activeMission.targetX = t.x),
-                  (this.activeMission.targetZ = t.z),
-                  (this.activeMission.targetName = t.name),
-                  (this.activeMission.stageLabel = `Wholesale Drop (1/2)`),
-                  (this.activeMission.objectiveText = `Deliver Brick #1 to ${t.name} [F]`),
-                  (this.activeMission.subHint = `Rival hijack crew pulled up — fight through or outdrive them!`));
-                for (let t = 0; t < 2; t++) {
-                  let r = this.spawnMissionNpc(
-                    e.rivalGang,
-                    e.escapeOriginX + (t === 0 ? -7 : 7),
-                    e.escapeOriginZ - 14,
-                    `${n.npcNames[t % n.npcNames.length]} (Hijacker)`,
-                    t === 0 ? `draco` : `glock_switch`,
-                    105,
-                    `guard`,
-                    280 + t,
-                  );
-                  this.activeMission.extraNpcIds.push(r.id);
-                }
-                this.emitHud();
-              },
-            );
-            return;
-          }
-          if (
-            (this.sound.playPickup(`cash`),
-            (this.playerCash += 300),
-            (e.bonusCashEarned += 300),
-            (this.rpProfile.stats.packsFlipped += 2),
-            e.waypointIdx++,
-            e.waypointIdx < e.waypoints.length)
-          ) {
-            let t = e.waypoints[e.waypointIdx];
-            ((e.targetX = t.x),
-              (e.targetZ = t.z),
-              (e.targetName = t.name),
-              (e.stageLabel = `Wholesale Drop (2/2)`),
-              (e.objectiveText = `Deliver Brick #2 to ${t.name} [F]`),
-              this.showBanner(`Brick #1 Handed Off (+$300) · Head to Final Wholesale Buyer!`),
-              this.emitHud());
-          } else this.completeMission(`Both wholesale bricks moved clean — Atlanta trap running through you.`);
-          return;
-        }
-        let t = 120 + e.waypointIdx * 20;
-        if (
-          ((this.playerCash += t),
-          (this.dirtyCash += 90),
-          (e.bonusCashEarned += t),
-          (this.rpProfile.stats.packsFlipped += 1),
-          this.sound.playPickup(`cash`),
-          e.waypointIdx++,
-          e.waypointIdx < e.waypoints.length)
-        ) {
-          let n = e.waypoints[e.waypointIdx];
-          ((e.targetX = n.x),
-            (e.targetZ = n.z),
-            (e.targetName = n.name),
-            (e.stageLabel = `Trap Handoffs (${e.waypointIdx + 1}/${e.waypoints.length})`),
-            (e.objectiveText = `Slide to ${n.name} and make the handoff [F]`),
-            this.showBanner(`Deal Done (+$${t}) · Next Buyer: ${n.name}`),
-            this.emitHud());
-        } else {
-          let t = O0(this.playerX, this.playerZ),
-            r = Math.random() < 0.45;
-          this.playCutscene(
-            `Trap Handoffs`,
-            r ? `Undercover Sting!` : `Jack-Boy Set Up!`,
-            e.targetName,
-            [
-              {
-                duration: 2.3,
-                startPos: [this.playerX + 7.2, t + 2.5, this.playerZ + 6.8],
-                endPos: [this.playerX - 4.8, t + 1.9, this.playerZ + 5.6],
-                startLook: [this.playerX, t + 1.35, this.playerZ],
-                endLook: [this.playerX, t + 1.35, this.playerZ],
-                fov: 46,
-                speaker: r ? `Undercover APD` : `${n.shortName} Jack-Boy`,
-                speakerFaction: r ? `apd` : e.rivalGang,
-                isRadio: r,
-                line: uf(r ? `copSting` : `jackBoys`, this.playerGang),
-              },
-            ],
-            () => {
-              if (!this.activeMission) return;
-              let t = this.spawnMissionNpc(
-                r ? `apd` : e.rivalGang,
-                this.playerX + 10,
-                this.playerZ + 8,
-                r ? `Undercover Detective` : `Jack-Boy Shooter`,
-                `glock_switch`,
-                100,
-                `guard`,
-                295,
-              );
-              (this.activeMission.extraNpcIds.push(t.id),
-                r && (this.addWantedHeat(42), this.triggerApdDispatch()),
-                (this.activeMission.stage = `escape`),
-                (this.activeMission.escapeOriginX = this.playerX),
-                (this.activeMission.escapeOriginZ = this.playerZ),
-                (this.activeMission.escapeRadius = 42),
-                (this.activeMission.stageLabel = `Shake The Trap`),
-                (this.activeMission.objectiveText = `Leave the area (42m clear) with the cash`),
-                (this.activeMission.subHint = `Fight back or burn rubber out of the block!`),
-                this.emitHud());
-            },
-          );
-        }
-      } else
-        e.stage === `deliver_return` &&
-          this.completeMission(
-            e.def.category === `store_run`
-              ? `OG got the bags hot & on time. Keep stacking Rep to move up to Shooter rank.`
-              : `Turf stash locked inside your HQ vault. Your block owns the strip!`,
-          );
-    }
-    handleMissionTargetKilled(e) {
-      let t = this.activeMission;
-      if (!t || !t.targetNpcIds.includes(e.id) || t.def.category === `story`) return;
-      let n = t.targetNpcIds.filter((e) => this.npcById.get(e)?.alive);
-      if (t.def.id === `robbery_opps` && n.length === 0)
-        (this.sound.playPickup(`cash`), this.completeMission(`Target dropped & bustdown chain snatched! Cash & Street Rep hit your pocket.`));
-      else if (t.def.id === `robbery_turf` && n.length === 0) {
-        let e = t.waypoints[0];
-        ((t.stage = `interact_point`),
-          (t.stageLabel = `Crack Vault`),
-          (t.targetX = e.x),
-          (t.targetZ = e.z),
-          (t.targetName = e.name),
-          (t.objectiveText = `All defenders down — Crack the ${e.name} [F]`),
-          (t.subHint = `Open the safe to lock the massive cash & Rep payout`),
-          this.showBanner(`Turf Guards Wiped! Press [F] at the Vault to Crack It Open`),
-          this.emitHud());
-      } else
-        t.def.category === `driveby` &&
-          (n.length > 0
-            ? (this.setMissionWaypointToTargets(),
-              (t.objectiveText = `Eliminate rival targets (${t.targetNpcIds.length - n.length}/${t.targetNpcIds.length})`),
-              this.emitHud())
-            : this.completeMission(`All rival targets wiped! Cash & Street Rep hit your pocket.`));
     }
     updateActiveMission(e) {
       let t = this.activeMission;
+      if (t?.z6co) return void z6coFollow(this, e, t);
       if (!this.activeCutscene) {
         if ((this.story.playerLight(), !t)) this.story.updateIdle();
-        else if (t.def.category === `story`) (this.updateCrewCarFire(e, t), this.story.update(e));
-        else if (this.inPrison) this.failMission(`You got booked.`);
-        else if (((t.timeLeft -= e), t.timeLeft <= 0)) this.failMission(`Ran out of time before finishing the job.`);
-        else {
-          if (
-            t.targetNpcIds.length > 0 &&
-            (t.stage === `eliminate_targets` || t.stage === `rollup` || t.stage === `board_whip`) &&
-            t.targetNpcIds.filter((e) => this.npcById.get(e)?.alive).length === 0
-          ) {
-            if (t.def.category === `driveby`) {
-              this.completeMission(`All rival targets wiped! Cash & Street Rep hit your pocket.`);
-              return;
-            }
-            if (t.def.id === `robbery_opps`) {
-              (this.sound.playPickup(`cash`), this.completeMission(`Target dropped & bustdown chain snatched! Cash & Street Rep hit your pocket.`));
-              return;
-            }
-            if (t.def.id === `robbery_turf`) {
-              let e = t.waypoints[0];
-              ((t.stage = `interact_point`),
-                (t.stageLabel = `Crack Vault`),
-                (t.targetX = e.x),
-                (t.targetZ = e.z),
-                (t.targetName = e.name),
-                (t.objectiveText = `All defenders down — Crack the ${e.name} [F]`),
-                (t.subHint = `Open the safe to lock the massive cash & Rep payout`),
-                this.showBanner(`Turf Guards Wiped! Press [F] at the Vault to Crack It Open`),
-                this.emitHud());
-            }
-          }
-          if (this.missionBeaconGroup) {
-            let e = t.stage !== `escape`;
-            if (((this.missionBeaconGroup.visible = e), e)) {
-              if (t.stage === `board_whip` && t.crewVehicleId) {
-                let e = this.ambientTraffic.find((e) => e.id === t.crewVehicleId);
-                e && ((t.targetX = e.x), (t.targetZ = e.z));
-              } else (t.stage === `eliminate_targets` || t.stage === `rollup`) && this.setMissionWaypointToTargets();
-              let e = O0(t.targetX, t.targetZ) + 0.08;
-              if ((this.missionBeaconGroup.position.set(t.targetX, e, t.targetZ), this.missionBeaconRing)) {
-                let e = 1 + 0.14 * Math.sin(performance.now() * 0.005);
-                this.missionBeaconRing.scale.set(e, e, 1);
-              }
-            } else this.missionBeaconGroup.position.set(0, -500, 0);
-          }
-          if (t.def.category === `driveby`) {
-            let n = Math.hypot(this.playerX - t.targetX, this.playerZ - t.targetZ);
-            if (
-              (t.stage === `rollup` || t.stage === `board_whip`) &&
-              n < 36 &&
-              ((t.stage = `eliminate_targets`),
-              (t.stageLabel = `Light Them Up`),
-              (t.objectiveText = `Eliminate rival targets (0/${t.targetNpcIds.length})`),
-              (t.subHint = this.drivingVehicle ? `LMB Shoot From Car (Crew Auto-Fires) · [F] Hop Out On Foot` : `On foot with crew — wipe every marked opp!`),
-              !t.rollupCutscenePlayed)
-            ) {
-              t.rollupCutscenePlayed = !0;
-              let e = Zd(this.playerGang),
-                n = $d(this.playerGang),
-                r = O0(t.targetX, t.targetZ),
-                i = O0(this.playerX, this.playerZ),
-                a = this.drivingVehicle ? this.drivingVehicle.yaw : this.playerYaw,
-                o = Math.cos(a),
-                s = -Math.sin(a),
-                c = -Math.sin(a),
-                l = -Math.cos(a),
-                u = this.playerX + o * 4.4 - c * 3.8,
-                d = this.playerZ + s * 4.4 - l * 3.8,
-                f = e[1].name,
-                p = this.playerGang,
-                m = `We're right on them, ${n.callout}!
-Stay in the whip for the drive-by or hop out on foot, twin — lights out!`;
-              this.playCutscene(t.def.kicker, `Spinning The Block`, t.targetName, [
-                {
-                  duration: 2.5,
-                  startPos: [u, Math.max(i, O0(u, d)) + 2, d],
-                  endPos: [t.targetX + 6.5, r + 2.2, t.targetZ + 6.5],
-                  startLook: [this.playerX + c * 4, i + 1.25, this.playerZ + l * 4],
-                  endLook: [t.targetX, r + 1.35, t.targetZ],
-                  fov: 46,
-                  speaker: f,
-                  speakerFaction: p,
-                  line: m,
-                },
-              ]);
-              return;
-            }
-            this.updateCrewCarFire(e, t);
-          }
-          if (t.stage === `hold_point` && t.holdStarted) {
-            let n = Math.hypot(this.playerX - t.targetX, this.playerZ - t.targetZ);
-            if (t.def.id === `robbery_store` && Math.hypot(this.playerX - t.escapeOriginX, this.playerZ - t.escapeOriginZ) >= t.escapeRadius) {
-              (this.sound.playPickup(`cash`), this.completeMission(`Store stick-up clean! Left the shop area with the register cash & Street Rep.`));
-              return;
-            }
-            if (n <= 12 && ((t.holdProgress = Math.min(100, t.holdProgress + (e / Math.max(1, t.holdDuration)) * 100)), t.holdProgress >= 100)) {
-              if ((this.sound.playPickup(`cash`), t.def.id === `robbery_store`))
-                ((t.stage = `escape`),
-                  (t.stageLabel = `Leave Shop Area`),
-                  (t.objectiveText = `Leave ${t.targetName} range (${t.escapeRadius}m away) to complete`),
-                  (t.subHint = `Cash bag full — get clear of the shop to lock your cash & Rep!`),
-                  this.missionBeaconGroup && ((this.missionBeaconGroup.visible = !1), this.missionBeaconGroup.position.set(0, -500, 0)),
-                  this.showBanner(`Register Bag Full! Leave ${t.targetName} (${t.escapeRadius}m) to Complete!`));
-              else if (t.def.id === `robbery_turf`) {
-                this.completeMission(`Turf vault cracked & cleared! Cash & Street Rep hit your pocket.`);
-                return;
-              }
-              this.emitHud();
-            }
-          }
-          if (t.stage === `escape`) {
-            let e = Math.hypot(this.playerX - t.escapeOriginX, this.playerZ - t.escapeOriginZ),
-              n = Math.max(0, Math.ceil(t.escapeRadius - e));
-            ((t.objectiveText = n > 0 ? `Leave the area — ${n}m left to clear` : `Cleared the area!`),
-              e >= t.escapeRadius && this.completeMission(`Clean getaway! Cash & Street Rep hit your pocket.`));
-          }
-        }
+        else if (z6sc(t.def)) (this.updateCrewCarFire(e, t), this.story.update(e));
       }
     }
     updateCrewCarFire(e, t) {
@@ -146419,6 +145251,7 @@ Stay in the whip for the drive-by or hop out on foot, twin — lights out!`;
     completeMission(e) {
       let t = this.activeMission;
       if (!t) return;
+      z6co.res = { ok: 1 };
       let n = nf(this.playerRep),
         r = t.def.rewardCash,
         i = t.def.rewardDirtyCash,
@@ -146479,7 +145312,7 @@ Stay in the whip for the drive-by or hop out on foot, twin — lights out!`;
           maxTimer: o ? 7.2 : 5.2,
         }));
       let h = Zd(this.playerGang);
-      (t.def.category === `story` ||
+      (z6sc(t.def) ||
         (o
           ? this.voiceLines.speakCutsceneLine(h[0].name, uf(`crowned`, this.playerGang), this.playerGang)
           : l
@@ -146491,6 +145324,7 @@ Stay in the whip for the drive-by or hop out on foot, twin — lights out!`;
     failMission(e) {
       let t = this.activeMission;
       if (!t) return;
+      if (z6coFail(this, t, e)) return;
       let n = t.def.title,
         r = t.def.kicker,
         i = nf(this.playerRep).name;
