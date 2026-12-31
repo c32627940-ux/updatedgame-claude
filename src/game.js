@@ -128818,29 +128818,18 @@ var Wy = new L(),
             (s.position.set(121, 5.5, -23.4), e.add(i, o, s), C(i, 121, 2.8, -23.4, 11.6, 5.4, 0.9, !1));
             let l = new R();
             (l.position.set(118.6, 0.24, -18.2), (l.rotation.y = 0.18));
-            let u = new es({ color: 0xea580c, roughness: 0.88, metalness: 0.04, clearcoat: 0, specularIntensity: 0.1, envMapIntensity: 0.03 });
-            u.userData.preserveCarPaint = !0;
-            let d = new z(new B(2.35, 2.55, 5.8), u);
-            ((d.position.y = 1.65), (d.castShadow = !0));
-            let f = new z(new B(2.42, 0.46, 5.84), new H({ color: 0xfacc15, roughness: 0.92 }));
-            f.position.y = 1.25;
-            let p = new z(new B(1.15, 0.12, 3.2), new H({ map: t.awningStripe, roughness: 0.82 }));
-            (p.position.set(1.65, 2.45, -0.2), (p.rotation.z = -0.34));
-            let m = new z(new B(0.14, 0.92, 2.6), new H({ color: 0xfef3c7, emissive: 0xffc864, emissiveIntensity: 0.55 }));
-            (m.position.set(1.18, 1.75, -0.2), (m.material.userData.emissiveScale = 0.72), c.push(m.material));
-            let h = new V(0.42, 0.42, 0.32, 10);
-            h.rotateZ(Math.PI / 2);
-            let g = new H({ color: 1447965, roughness: 0.88 });
-            for (let [e, t] of [
-              [-1.12, -1.85],
-              [1.12, -1.85],
-              [-1.12, 1.85],
-              [1.12, 1.85],
-            ]) {
-              let n = new z(h, g);
-              (n.position.set(e, 0.42, t), l.add(n));
-            }
-            (l.add(d, f, p, m), e.add(l), C(l, 118.6, 1.6, -18.2, 2.8, 3, 6, !1), a.push({ x: 123.4, z: -18.2, gangBias: `westend`, role: `block` }));
+            z6foodTruck(l, c, {
+              body: 0xc2410c,
+              title: `WEST END BURGERS`,
+              sub: `SMASH BURGERS · LOADED FRIES · SHAKES`,
+              acc: 0xfacc15,
+              kind: `burger`,
+              sbg: `#5a1d08`,
+              menu: [[`SMASH BURGER`, `$7`], [`DOUBLE SMASH`, `$10`], [`LOADED FRIES`, `$6`], [`ONION RINGS`, `$4`], [`PEACH SHAKE`, `$5`], [`LEMONADE`, `$3`]],
+            });
+            // nose toward the mural, window out to the plaza
+            (l.position.set(118.4, 0.24, -17.7), (l.rotation.y = Math.PI / 2 + 0.06), l.scale.setScalar(0.9));
+            (e.add(l), C(l, 118.4, 1.6, -18, 2.8, 3.2, 7.8, !1), a.push({ x: 123.4, z: -18.2, gangBias: `westend`, role: `block` }));
           }
           let Fr = new es({
             color: 1581355,

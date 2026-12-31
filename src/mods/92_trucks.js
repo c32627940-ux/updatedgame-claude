@@ -8,6 +8,15 @@ function z6truckArt(q, x, y, s, kind) {
     blob(`#f0b94a`, () => q.arc(0, 40, 78, Math.PI, 0));
     q.fillStyle = `#c98a26`;
     for (let i = 0; i < 14; i++) (q.beginPath(), q.arc(-55 + ((i * 37) % 110), 30 - ((i * 23) % 44), 2.6, 0, 7), q.fill());
+  } else if (kind === `burger`) {
+    blob(`#d08a35`, () => (q.moveTo(-70, 38), q.lineTo(70, 38), q.quadraticCurveTo(72, 66, 50, 66), q.lineTo(-50, 66), q.quadraticCurveTo(-72, 66, -70, 38)));
+    blob(`#5b2c14`, () => q.rect(-74, 18, 148, 20));
+    blob(`#f3b61f`, () => (q.moveTo(-76, 8), q.lineTo(76, 8), q.lineTo(52, 18), q.lineTo(30, 32), q.lineTo(8, 18), q.lineTo(-76, 18)));
+    blob(`#c8321e`, () => q.rect(-68, -4, 136, 12));
+    blob(`#6aa52f`, () => (q.moveTo(-78, -4), [0, 1, 2, 3, 4, 5].forEach((i) => q.quadraticCurveTo(-65 + i * 26, i & 1 ? 6 : 10, -52 + i * 26, -4)), q.lineTo(74, -14), q.lineTo(-74, -14)));
+    blob(`#e09a3e`, () => (q.moveTo(-72, -14), q.bezierCurveTo(-72, -82, 72, -82, 72, -14)));
+    q.fillStyle = `#fff0cc`;
+    for (let [a, b] of [[-36, -40], [-12, -52], [14, -44], [38, -36], [0, -32], [-20, -30]]) (q.beginPath(), q.ellipse(a, b, 5, 3, 0.4, 0, 7), q.fill());
   } else {
     for (let [dx, dy, r, k] of [[6, -6, 0.75, 1.65]]) {
       (q.save(), q.translate(dx, dy), q.rotate(r), q.scale(k, k), (q.lineWidth = 3.4));
@@ -80,6 +89,11 @@ function z6foodTruck(u, lit, o) {
   // two finished orders
   for (let x of [-1.6, -1.1]) {
     k.add(new B(0.26, 0.05, 0.18), 0xb3231a, x, 1.405, 1.43, 0, 0.12, 0, 0.6);
+    if (o.kind === `burger`) {
+      (k.add(new Ho(0.062, 14, 8, 0, 7, 0, Math.PI / 2), 0xc98a3c, x - 0.05, 1.475, 1.43, 0, 0, 0, 0.55), k.add(new V(0.064, 0.064, 0.016, 14), 0x5a9a34, x - 0.05, 1.468, 1.43, 0, 0, 0, 0.7), k.add(new V(0.06, 0.06, 0.022, 14), 0x4a2412, x - 0.05, 1.45, 1.43, 0, 0, 0, 0.8), k.add(new V(0.06, 0.055, 0.02, 14), 0xc98a3c, x - 0.05, 1.432, 1.43, 0, 0, 0, 0.6));
+      for (let i = 0; i < 9; i++) k.add(new B(0.012, 0.012, 0.085), 0xe5b445, x + 0.055 + (i % 3) * 0.02, 1.437 + (i % 4) * 0.008, 1.43, 0, i * 0.7, 0, 0.7);
+      continue;
+    }
     for (let i = 0; i < 5; i++) o.kind === `taco` ? k.add(new V(0.05, 0.05, 0.025, 12, 1, !1, 0, Math.PI), 0xe0a63c, x - 0.09 + i * 0.045, 1.43, 1.43, 0, 0, Math.PI / 2, 0.8) : k.add(new Ho(0.036, 8, 6), 0xa9501d, x - 0.08 + (i % 3) * 0.075, 1.445, 1.39 + (i > 2 ? 0.075 : 0), 0, 0, 0, 0.45);
   }
   // hatch, held up on two struts
@@ -101,7 +115,7 @@ function z6foodTruck(u, lit, o) {
   for (let i = 0; i < 2; i++) {
     // fryer baskets or the griddle with its shells
     (I2(0.44, 0.05, 0.44, -1.6 + i * 0.6, 1.55, -0.82, 0x2a2119, 0.3, 0.2), I2(0.36, 0.12, 0.34, -1.6 + i * 0.6, 1.62, -0.82, 0x8b9092, 0.4, 0.7), n.add(new V(0.012, 0.012, 0.3, 6), 0x26282a, -1.6 + i * 0.6, 1.7, -0.56, 1.2, 0, 0, 0.7, 0));
-    for (let j = 0; j < 6; j++) n.add(new Ho(0.05, 8, 6), o.kind === `taco` ? 0xd9a13a : 0xb05a20, -1.72 + i * 0.6 + (j % 3) * 0.11, 1.69, -0.9 + (j > 2 ? 0.13 : 0), 0, 0, 0, 0.6, 0);
+    for (let j = 0; j < 6; j++) n.add(new Ho(0.05, 8, 6), o.kind === `taco` ? 0xd9a13a : o.kind === `burger` ? 0x4a2412 : 0xb05a20, -1.72 + i * 0.6 + (j % 3) * 0.11, 1.69, -0.9 + (j > 2 ? 0.13 : 0), 0, 0, 0, 0.6, 0);
   }
   I2(3.0, 0.03, 0.26, 0.9, 2.25, -1.0, 0xb9bdbe, 0.3, 0.7);
   for (let i = 0; i < 13; i++) i % 4 === 3 ? n.add(new V(0.055, 0.04, 0.3, 12), 0xeeeae0, -0.4 + i * 0.21, 2.41, -1.0, 0, 0, 0, 0.8, 0) : n.add(new V(0.045, 0.045, 0.2, 12), [0xb0281a, 0xd9a31c, 0x3f6d2c, 0x7a3b1c][i % 4 ^ (i >> 2) % 4], -0.4 + i * 0.21, 2.365, -1.0, 0, 0, 0, 0.4, 0.1);
