@@ -132675,6 +132675,7 @@ var Wy = new L(),
     startGame(e, t) {
       this.sound.unlock();
       if (z6Shop.need(this, e)) return z6Shop.create(this, e, () => this.startGame(e, t));
+      (z6ptEnd(this), (z6pt.next = 45));
       ((this.playerGang = e),
         this.setTimeOfDay(t),
         (this.phase = `playing`),
@@ -136946,6 +136947,7 @@ var Wy = new L(),
       }
     }
     reportGunfire(e, t, n, r) {
+      this.inPrison || z6ptShots(this, e, t);
       if (this.inPrison || this.phase !== `playing` || this.activeCutscene || this.gunfireReportTimer > 0) return;
       this.gunfireReportTimer = 0.3;
       let i = !1;
@@ -137952,7 +137954,8 @@ var Wy = new L(),
         n >= 1 && n > t && this.triggerApdDispatch(n);
       }
       if (e.hp <= 0) {
-        ((e.alive = !1),
+        (z6ptDown(this, e, n),
+          (e.alive = !1),
           (e.crouching = !1),
           (e.deadBodyTimer = 3),
           (e.respawnTimer = e.isApd ? 90 : e.isCivilian ? 14 : 9 + Math.random() * 4),
@@ -140297,6 +140300,7 @@ var Wy = new L(),
       z6carPeople(this, e);
       z6backup(this, e);
       z6signalTick(this, e);
+      z6ptTick(this, e);
       let d = this.getWantedLevel();
       (this.gunfireReportTimer > 0 && (this.gunfireReportTimer -= e), this.gunfireRadioTimer > 0 && (this.gunfireRadioTimer -= e));
       let f = Math.floor(t * 9.5) % 2 == 0;
@@ -141994,6 +141998,7 @@ var Wy = new L(),
           }
           continue;
         }
+        if (i.z6pt && z6ptNpc(this, i, e)) continue;
         if (i.isCivilian) {
           let n = 0,
             a = 0,
@@ -142211,7 +142216,7 @@ var Wy = new L(),
           p = this.playerY + (f ? 0.98 : 1.36),
           m = i.y + (i.crouching ? 1.12 : 1.46),
           h = !i.isApd && !i.isCivilian && i.faction !== this.playerGang && this.diplomacy.some((e) => e.gang === i.faction && e.truceTimer > 0),
-          g = i.isApd ? n >= 1 : i.faction !== this.playerGang && !h,
+          g = i.isApd ? n >= 1 : i.faction !== this.playerGang && !h && !z6ptCool(this, i),
           _ = !(!i.isMissionNpc || (i.missionRole !== `target` && i.missionRole !== `guard` && i.missionRole !== `boss`)),
           v = !this.drivingVehicle || _ || !!i.isEventNpc || (i.isApd && n >= 1) || (i.provokedByPlayerTimer ?? 0) > 0;
         if ((this.frameCounter + r) % 4 == 0) {
@@ -143071,6 +143076,7 @@ var Wy = new L(),
         let r = Math.hypot(this.playerX - n.x, this.playerZ - n.z),
           i = n.axis === `x` ? (this.playerX - n.x) * n.dir : (this.playerZ - n.z) * n.dir,
           a = i > -28 && i < 40 && r < 65 ? 9.6 : i < -28 ? 25.5 : 19.5;
+        z6ptSpray(this, n, e);
         let z6t = z6spin(this, t, n, i, r, e);
         (z6t || n.z6hop > 0 || (n.speed = F.damp(n.speed, a, 3.2, e)),
           z6t || (n.axis === `x` ? (n.x += n.dir * n.speed * e) : (n.z += n.dir * n.speed * e)),
@@ -144356,7 +144362,7 @@ var Wy = new L(),
             !this.inPrison && this.helicopter && this.helicopter.group.visible
               ? { x: this.helicopter.group.position.x, z: this.helicopter.group.position.z, yaw: this.helicopter.group.rotation.y }
               : null,
-          activeEvent: y ? { type: y.type, faction: y.faction, x: y.x, z: y.z } : null,
+          activeEvent: y ? { type: y.type, faction: y.faction, x: y.x, z: y.z } : z6ptMap(this),
           hustleWaypoint:
             !this.inPrison && this.activeHustle ? { x: this.activeHustle.targetX, z: this.activeHustle.targetZ, label: this.activeHustle.targetName } : null,
           missionWaypoint:
@@ -145217,10 +145223,11 @@ var Wy = new L(),
             sublabel: `Drive-Bys · Robberies · Store Runs · Drug Dealing [O]`,
           };
       }
-      return null;
+      return z6ptPrompt(this);
     }
     handleMissionAction() {
       if (!this.activeCutscene && this.story.action()) return;
+      this.activeCutscene || z6ptAct(this);
     }
     updateActiveMission(e) {
       let t = this.activeMission;
