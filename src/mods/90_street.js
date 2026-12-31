@@ -57,14 +57,8 @@ function z6brawl(G, n, dist, dt) {
 }
 function z6brawlPose(n, dt) {
   n.z6sw = Math.max(0, (n.z6sw ?? 0) - dt);
-  let r = n.rig,
-    k = Math.sin((n.z6sw / 0.26) * Math.PI),
-    a = n.z6left ? 0 : k,
-    b = n.z6left ? k : 0;
-  r.weaponRig.group.visible = !1;
-  ((r.rightArm.rotation.x = 0.85 + a * 0.65), (r.rightElbow.rotation.x = 1.55 - a * 1.3));
-  ((r.leftArm.rotation.x = 0.85 + b * 0.65), (r.leftElbow.rotation.x = 1.55 - b * 1.3));
-  (r.torsoPivot && (r.torsoPivot.rotation.y = 0.3 * (a - b)), r.applyHandPose?.(`fist`));
+  n.rig.weaponRig.group.visible = !1;
+  z6fight(n.rig, n.z6sw, n.z6left, dt, !1, !0);
 }
 /* your own punch: only when no gun is out and someone is squaring up, or you own no gun */
 function z6punch(G) {

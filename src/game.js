@@ -49455,11 +49455,13 @@ function V_(e, t, n = 0, r) {
       (t.position.set(e * 0.1, 0, 0), v.add(t));
       let n = new R();
       (n.position.set(0, -0.43, 0), t.add(n), B_(t, zp.legFittedMale, m, e, Pp(n, v)));
+      let z6K = new R();
+      z6K.position.set(0, -0.355, 0.03);
       let r = new R();
-      r.position.set(0, -0.438, 0.02);
+      r.position.set(0, -0.083, -0.01);
       let i = new z($p.shoeSole, h),
         a = new z(zp.boot, h);
-      return ((a.position.y = 0.032), (a.castShadow = !0), r.add(i, a), n.add(r), { hip: t, knee: n });
+      return ((a.position.y = 0.032), (a.castShadow = !0), r.add(i, a), z6K.add(r), n.add(z6K), { hip: t, knee: n, foot: z6K });
     },
     ne = A(-1),
     re = A(1),
@@ -49523,6 +49525,7 @@ function V_(e, t, n = 0, r) {
       leftLeg: ne.hip,
       rightLeg: re.hip,
       leftKnee: ne.knee,
+      z6ft: [ne.foot, re.foot],
       rightKnee: re.knee,
       leftArm: ae.shoulder,
       rightArm: oe.shoulder,
@@ -119371,7 +119374,9 @@ var Wy = new L(),
             }
             let i = v ? 0.88 : 1,
               a = new R();
-            (a.position.set(0, -0.432, 0.02), a.scale.set(i, i, i));
+            let z6K = new R();
+            (z6K.position.set(0, -0.355, 0.03), r.add(z6K));
+            (a.position.set(0, -0.077, -0.01), a.scale.set(i, i, i));
             let o = new z($p.shoeSole, Ie);
             ((o.castShadow = !0), (o.receiveShadow = !0));
             let s = new z(Ue, Fe);
@@ -119401,15 +119406,15 @@ var Wy = new L(),
             }
             if (f && typeof z6acc != `undefined`) {
               let q = z6acc.sneaker(...z6lShoe(A));
-              (q.position.copy(a.position), r.add(q));
+              (q.position.copy(a.position), z6K.add(q));
               // sock: fills the ankle when the hem sits high
               let k = new z(new V(0.038, 0.043, 0.15, 20, 1, !0), new H({ color: 0xb9b6ae, roughness: 0.95 }));
               (k.position.set(0, -0.325, 0.014), (k.scale.z = 1.1), (k.castShadow = !0), r.add(k));
             } else if (!Me && !u && typeof z6acc != `undefined`) {
               let q = z6acc.sneakerNpc(d ? te : A, Pe === 0xecedf0 ? 0xb8b6b0 : 0x24252b);
-              (q.position.copy(a.position), q.scale.copy(a.scale), r.add(q));
-            } else r.add(a);
-            return { legGroup: t, kneeGroup: r };
+              (q.position.copy(a.position), q.scale.copy(a.scale), z6K.add(q));
+            } else z6K.add(a);
+            return { legGroup: t, kneeGroup: r, foot: z6K };
           },
           Ge = new R();
         Ge.position.set(0, 0.88, 0);
@@ -120041,6 +120046,7 @@ var Wy = new L(),
           leftLeg: tt,
           rightLeg: nt,
           leftKnee: rt,
+          z6ft: [$e.foot, et.foot],
           rightKnee: it,
           leftArm: Mt,
           rightArm: Nt,
@@ -120331,11 +120337,13 @@ var Wy = new L(),
           (t.position.set(e * 0.1, 0, 0), s.add(t));
           let n = new R();
           (n.position.set(0, -0.43, 0), t.add(n), B_(t, zp.legBaggy, m, e, Pp(n, s)));
+          let z6K = new R();
+          z6K.position.set(0, -0.355, 0.03);
           let r = new R();
-          r.position.set(0, -0.438, 0.02);
+          r.position.set(0, -0.083, -0.01);
           let i = new z($p.shoeSole, C),
             a = new z(zp.sneaker, S);
-          return ((a.position.y = 0.032), (a.castShadow = !0), r.add(i, a), n.add(r), { hip: t, knee: n });
+          return ((a.position.y = 0.032), (a.castShadow = !0), r.add(i, a), z6K.add(r), n.add(z6K), { hip: t, knee: n, foot: z6K });
         },
         O = D(-1),
         ee = D(1),
@@ -120518,6 +120526,7 @@ var Wy = new L(),
           leftLeg: O.hip,
           rightLeg: ee.hip,
           leftKnee: O.knee,
+          z6ft: [O.foot, ee.foot],
           rightKnee: ee.knee,
           leftArm: pe.shoulder,
           rightArm: M.shoulder,
@@ -136479,6 +136488,8 @@ var Wy = new L(),
         this.playerRig.root.rotation.set(0, this.playerYaw, 0),
         (this.playerRig.bodyGroup.position.y = 0.88),
         this.playerRig.bodyGroup.rotation.set(0, 0, 0),
+        this.playerRig.root.rotation.set(0, this.playerYaw, 0),
+        this.playerRig.contactShadow && (this.playerRig.contactShadow.visible = !0),
         this.playerRig.bluntProp && (this.playerRig.bluntProp.visible = !1),
         this.playerRig.leanCupProp && (this.playerRig.leanCupProp.visible = !1),
         this.playerRig.phoneProp && (this.playerRig.phoneProp.visible = !1),
@@ -137893,10 +137904,13 @@ var Wy = new L(),
     damageNpc(e, t, n, r, i, a, o = !1, s, c, l) {
       if (!e.alive) return !1;
       ((e.hp -= t), (e.hitFlashTimer = 0.12));
+      let z6hx = e.x - (c ?? this.playerX),
+        z6hz = e.z - (l ?? this.playerZ);
       let u = s ? Wy.copy(s) : Wy.set(e.x + (Math.random() - 0.5) * 0.24, e.y + (a ? 1.62 : 1.02 + Math.random() * 0.38), e.z + (Math.random() - 0.5) * 0.24),
         d = e.rig.addWound(u, a);
       ((e.flinchTimer = 0.26),
         (e.flinchZone = d),
+        z6mHit(e.rig, z6hx, z6hz, Math.min(1.2, 0.35 + t / 70), a ? `head` : d),
         e.isCivilian
           ? (e.panicTimer = 14)
           : ((e.alertTimer = 14),
@@ -137931,7 +137945,7 @@ var Wy = new L(),
           t = n * i + r * a >= 0;
         }
         if (
-          ((e.deathFallPitch = t ? Math.PI / 2 : -Math.PI / 2),
+          ((e.deathFallPitch = t ? -Math.PI / 2 : Math.PI / 2),
           (e.deathFallRoll = (Math.random() - 0.5) * 0.55),
           Gy.copy(u).add(Zy.set((Math.random() - 0.5) * 0.14, -0.08 + (Math.random() - 0.5) * 0.08, (Math.random() - 0.5) * 0.14)),
           e.rig.addWound(Gy, a),
@@ -138069,6 +138083,7 @@ var Wy = new L(),
         (this.cameraShake = Math.min(0.11, this.cameraShake + 0.045)));
       let l = this.computeRelativeAngle(t, n);
       this.damageAngle = l;
+      z6mHit(this.inPrison ? this.playerInmateRig : this.playerRig, this.playerX - t, this.playerZ - n, 0.6, `torso`);
       let u = 1.35,
         d = !1;
       for (let e = 0; e < this.damageIndicators.length; e++) {
@@ -139156,11 +139171,7 @@ var Wy = new L(),
           this.updateVfx(e),
           this.playerRig &&
             ((this.playerRig.root.visible = !0),
-            this.playerRig.root.position.set(this.playerX, this.playerY, this.playerZ),
-            (this.playerRig.bodyGroup.position.y = F.damp(this.playerRig.bodyGroup.position.y, 0.2, 8, t)),
-            (this.playerRig.bodyGroup.rotation.x = F.damp(this.playerRig.bodyGroup.rotation.x, -Math.PI * 0.48, 8, t)),
-            (this.playerRig.leftKnee.rotation.x = F.damp(this.playerRig.leftKnee.rotation.x, -0.35, 8, t)),
-            (this.playerRig.rightKnee.rotation.x = F.damp(this.playerRig.rightKnee.rotation.x, -0.18, 8, t))));
+            z6mFall(this.playerRig, t, this.playerX, this.playerY, this.playerZ, this.playerYaw, this.playerRig.z6m?.hz < 0 ? -1 : 1)));
         let n = Math.max(0, 4 - this.playerRespawnTimer),
           r = 4.6 + n * 1.45,
           i = this.playerY + 3 + n * 1.3;
@@ -140345,6 +140356,7 @@ var Wy = new L(),
         this.camera.lookAt(this.flyoverFocusX + Math.sin(this.flyoverAngle * 0.5) * 7, 5.5, this.flyoverFocusZ + Math.cos(this.flyoverAngle * 0.5) * 7));
     }
     animateCharacterRig(e, t) {
+      z6mUndo(e);
       (z6life(e, t, this), e.z6w && (t.mode === `armed` || e.z6g) && (e.applyHandPose(`relaxed`), (e.z6g = t.mode === `armed`)));
       let { dt: n, walkPhase: r, moving: i, sprinting: a, crouching: o, pitch: s, mode: c } = t,
         l = Math.sin(this.breatheTime * 2.25 + (t.breatheOffset ?? 0)),
@@ -140353,6 +140365,7 @@ var Wy = new L(),
         f = c === `chill` && (d === `smoke` || d === `both`),
         p = (c === `chill` && (d === `lean` || d === `both`)) || c === `studio_mic`,
         m = c === `phone`;
+      let z6hl = 0;
       if (
         (e.bluntProp && e.bluntProp.visible !== f && (e.bluntProp.visible = f),
         e.leanCupProp && e.leanCupProp.visible !== p && (e.leanCupProp.visible = p),
@@ -140363,6 +140376,9 @@ var Wy = new L(),
         ((e.bodyGroup.position.y = F.damp(e.bodyGroup.position.y, r, 14, n)),
           (e.bodyGroup.rotation.x = F.damp(e.bodyGroup.rotation.x, 0, 14, n)),
           (e.bodyGroup.rotation.z = F.damp(e.bodyGroup.rotation.z, 0, 14, n)),
+          (e.bodyGroup.rotation.y = F.damp(e.bodyGroup.rotation.y, 0, 14, n)),
+          (e.bodyGroup.position.x = 0),
+          e.z6ft && (e.z6ft[0].rotation.set(0, 0, 0), e.z6ft[1].rotation.set(0, 0, 0)),
           (e.leftLeg.rotation.x = F.damp(e.leftLeg.rotation.x, 1.48, 12, n)),
           (e.rightLeg.rotation.x = F.damp(e.rightLeg.rotation.x, 1.44, 12, n)),
           (e.leftLeg.rotation.z = F.damp(e.leftLeg.rotation.z, 0.08, 12, n)),
@@ -140373,25 +140389,7 @@ var Wy = new L(),
           (e.torsoPivot.rotation.y = F.damp(e.torsoPivot.rotation.y, Math.sin((t.chillPhase ?? this.breatheTime) * 0.55) * 0.06, 8, n)),
           (e.torsoPivot.rotation.z = F.damp(e.torsoPivot.rotation.z, 0, 10, n)));
       } else {
-        let s = Math.sin(r) * (i ? (a ? 0.76 : o ? 0.34 : 0.48) : 0),
-          u = -s,
-          d = i ? Math.abs(Math.sin(r)) * (a ? 0.055 : 0.03) : Math.max(0, l) * 0.008,
-          f = (o ? 0.71 : 0.89) + d;
-        ((e.bodyGroup.position.y = F.damp(e.bodyGroup.position.y, f, 15, n)), (e.bodyGroup.rotation.z = F.damp(e.bodyGroup.rotation.z, 0, 14, n)));
-        let p = o ? 0.74 : 0;
-        ((e.leftLeg.rotation.x = F.damp(e.leftLeg.rotation.x, s + p, 14, n)),
-          (e.rightLeg.rotation.x = F.damp(e.rightLeg.rotation.x, u + p, 14, n)),
-          (e.leftLeg.rotation.z = F.damp(e.leftLeg.rotation.z, 0, 14, n)),
-          (e.rightLeg.rotation.z = F.damp(e.rightLeg.rotation.z, 0, 14, n)));
-        let m = i ? Math.max(0, Math.cos(r)) * (a ? 0.92 : 0.52) : 0,
-          h = i ? Math.max(0, -Math.cos(r)) * (a ? 0.92 : 0.52) : 0,
-          g = o ? 1.32 : 0.05;
-        ((e.leftKnee.rotation.x = F.damp(e.leftKnee.rotation.x, -(m + g), 15, n)), (e.rightKnee.rotation.x = F.damp(e.rightKnee.rotation.x, -(h + g), 15, n)));
-        let _ = (a && i ? -0.14 : o ? -0.12 : t.rainHunch ? -0.09 : 0) + (t.recoilKick ? t.recoilKick * 0.25 : 0) + l * 0.014,
-          v = i ? -s * (c === `armed` ? 0.14 : 0.26) : c === `talking` ? Math.sin(this.breatheTime * 2.1 + (t.breatheOffset ?? 0)) * 0.11 : 0;
-        ((e.torsoPivot.rotation.x = F.damp(e.torsoPivot.rotation.x, _, 12, n)),
-          (e.torsoPivot.rotation.y = F.damp(e.torsoPivot.rotation.y, v, 12, n)),
-          (e.torsoPivot.rotation.z = F.damp(e.torsoPivot.rotation.z, 0, 12, n)));
+        ((r = z6gait(this, e, t, l)), (z6hl = e.z6m.lk));
       }
       let h = s * 0.55,
         g = 0,
@@ -140475,14 +140473,7 @@ var Wy = new L(),
           (e.rightElbow.rotation.x = F.damp(e.rightElbow.rotation.x, 0.72, 12, n)),
           (e.leftElbow.rotation.x = F.damp(e.leftElbow.rotation.x, 0.72, 12, n)));
       } else if (c === `holstered`) {
-        let t = a ? 0.85 : 0.56,
-          o = i ? Math.sin(r) * (a ? 0.76 : 0.48) : 0;
-        ((e.rightArm.rotation.x = F.damp(e.rightArm.rotation.x, -o * t, 12, n)),
-          (e.leftArm.rotation.x = F.damp(e.leftArm.rotation.x, o * t, 12, n)),
-          (e.leftArm.rotation.z = F.damp(e.leftArm.rotation.z, 0.04, 12, n)));
-        let s = a ? 1.05 : 0.18 + Math.max(0, -o) * 0.32,
-          c = a ? 1.05 : 0.18 + Math.max(0, o) * 0.32;
-        ((e.rightElbow.rotation.x = F.damp(e.rightElbow.rotation.x, s, 12, n)), (e.leftElbow.rotation.x = F.damp(e.leftElbow.rotation.x, c, 12, n)));
+        z6mArms(e, t, n);
       } else if (c === `reloading`) {
         let t = Math.sin(this.breatheTime * 8) * 0.16;
         ((e.rightArm.rotation.x = F.damp(e.rightArm.rotation.x, Math.PI * 0.32, 12, n)),
@@ -140538,8 +140529,9 @@ var Wy = new L(),
       }
       (t.headNod && t.headNod > 0 && (h += Math.sin(t.headNod * Math.PI) * 0.24),
         (e.headGroup.rotation.x = F.damp(e.headGroup.rotation.x, h, 14, n)),
-        (e.headGroup.rotation.y = F.damp(e.headGroup.rotation.y, g, 10, n)),
+        (e.headGroup.rotation.y = F.damp(e.headGroup.rotation.y, g + z6hl, 12, n)),
         (e.headGroup.rotation.z = F.damp(e.headGroup.rotation.z, 0, 12, n)));
+      z6mAfter(e, t);
     }
     syncVehicleLights(e, t) {
       let n = e.rig;
@@ -141043,9 +141035,7 @@ var Wy = new L(),
             crouching: t,
             pitch: this.playerPitch,
             mode: this.inPrison
-              ? this.meleeSwingTimer > 0
-                ? `armed`
-                : `holstered`
+              ? `holstered`
               : this.tauntTimer > 0
                 ? `taunt`
                 : this.holstered
@@ -141054,19 +141044,16 @@ var Wy = new L(),
                     ? `reloading`
                     : `armed`,
             tauntTimer: this.tauntTimer,
-            recoilKick: this.inPrison ? (this.meleeSwingTimer > 0 ? 0.45 : 0) : this.weaponKickRotX,
+            air: !this.playerOnGround,
+            recoilKick: this.inPrison ? 0 : this.weaponKickRotX,
             breatheOffset: 0,
             inspectProgress: !this.inPrison && !this.holstered && !this.reloading && this.weaponInspectTimer > 0 ? 1 - this.weaponInspectTimer / 3.4 : 0,
           }),
-          (this.inPrison || this.holstered) && this.meleeSwingTimer > 0)
-        ) {
-          let e = Math.sin((this.meleeSwingTimer / 0.24) * Math.PI);
-          this.prisonWeapon === `shank` || !this.meleeSwingLeft
-            ? ((f.rightArm.rotation.x = 1.48 * e), (f.rightElbow.rotation.x = 0.28), (f.torsoPivot.rotation.y = 0.35 * e))
-            : ((f.leftArm.rotation.x = 1.48 * e), (f.leftElbow.rotation.x = 0.28), (f.torsoPivot.rotation.y = -0.35 * e));
-        }
+          (this.inPrison || this.holstered) && this.activeEmote === `none`)
+        )
+          z6fight(f, this.meleeSwingTimer, this.meleeSwingLeft, e, this.inPrison && this.prisonWeapon === `shank`);
         (this.activeEmote === `none`
-          ? (f.applyHandPose?.(this.inPrison ? `fist` : `relaxed`),
+          ? (f.applyHandPose?.(this.inPrison || f.z6m?.gd > 0 ? `fist` : `relaxed`),
             f.bluntProp && f.bluntProp.visible && (f.bluntProp.visible = !1),
             f.leanCupProp && f.leanCupProp.visible && (f.leanCupProp.visible = !1),
             f.leftHand &&
@@ -141076,15 +141063,7 @@ var Wy = new L(),
             f.rightHand &&
               ((f.rightHand.rotation.x = F.damp(f.rightHand.rotation.x, 0, 14, e)),
               (f.rightHand.rotation.y = F.damp(f.rightHand.rotation.y, 0, 14, e)),
-              (f.rightHand.rotation.z = F.damp(f.rightHand.rotation.z, 0, 14, e))),
-            (f.leftArm.rotation.y = F.damp(f.leftArm.rotation.y, 0, 14, e)),
-            (f.rightArm.rotation.y = F.damp(f.rightArm.rotation.y, 0, 14, e)),
-            (f.rightArm.rotation.z = F.damp(f.rightArm.rotation.z, 0, 14, e)),
-            (f.torsoPivot.rotation.z = F.damp(f.torsoPivot.rotation.z, 0, 14, e)),
-            (f.headGroup.rotation.y = F.damp(f.headGroup.rotation.y, 0, 14, e)),
-            (f.headGroup.rotation.z = F.damp(f.headGroup.rotation.z, 0, 14, e)),
-            (f.leftLeg.rotation.z = F.damp(f.leftLeg.rotation.z, 0, 14, e)),
-            (f.rightLeg.rotation.z = F.damp(f.rightLeg.rotation.z, 0, 14, e)))
+              (f.rightHand.rotation.z = F.damp(f.rightHand.rotation.z, 0, 14, e))))
           : this.applyEmoteRigPose(f, this.playerGang, this.activeEmote, this.emoteElapsed, e),
           this.vaultTimer > 0 && !this.inPrison
             ? (f.bodyGroup.rotation.x = l)
@@ -141112,6 +141091,7 @@ var Wy = new L(),
       }
     }
     applyEmoteRigPose(e, t, n, r, i) {
+      ((e.bodyGroup.rotation.y = 0), (e.bodyGroup.position.x = 0), (e.bodyGroup.rotation.z = 0), e.z6ft && (e.z6ft[0].rotation.set(0, 0, 0), e.z6ft[1].rotation.set(0, 0, 0)));
       let a = (e, t, n = 13) => F.damp(e, t, n, i);
       if (n === `gang_sign`) {
         if ((e.applyHandPose?.(this.getGangSignPose(t)), t === `westend`)) {
@@ -141900,24 +141880,18 @@ var Wy = new L(),
           !i.alive)
         ) {
           if ((i.speechTimer && ((i.speechTimer = 0), (i.speechText = null)), i.deadBodyTimer > 0)) {
-            ((i.deadBodyTimer = Math.max(0, i.deadBodyTimer - e)), (i.deathTilt = F.damp(i.deathTilt, i.deathFallPitch, 8.5, e)));
-            let t = Math.min(1, Math.abs(i.deathTilt) / (Math.PI / 2));
+            ((i.deadBodyTimer = Math.max(0, i.deadBodyTimer - e)), z6mFall(i.rig, e, i.x, N0(i.x, i.z), i.z, i.yaw, i.deathFallPitch));
             if (
               (i.rig.bluntProp && i.rig.bluntProp.visible && (i.rig.bluntProp.visible = !1),
               i.rig.leanCupProp && i.rig.leanCupProp.visible && (i.rig.leanCupProp.visible = !1),
               i.rig.phoneProp && i.rig.phoneProp.visible && (i.rig.phoneProp.visible = !1),
-              i.rig.root.rotation.set(i.deathTilt, i.yaw, i.deathFallRoll * t),
-              (i.rig.leftKnee.rotation.x = F.damp(i.rig.leftKnee.rotation.x, -0.62, 8, e)),
-              (i.rig.rightKnee.rotation.x = F.damp(i.rig.rightKnee.rotation.x, -0.34, 8, e)),
-              (i.rig.leftElbow.rotation.x = F.damp(i.rig.leftElbow.rotation.x, 0.46, 8, e)),
-              (i.rig.rightElbow.rotation.x = F.damp(i.rig.rightElbow.rotation.x, 0.32, 8, e)),
               i.deadBodyTimer < 0.45)
             ) {
               let e = i.deadBodyTimer / 0.45;
-              i.rig.root.position.y = N0(i.x, i.z) + F.lerp(-0.24, 0.18, e);
+              i.rig.root.position.y -= (1 - e) * 0.36;
               let t = F.lerp(0.84, 1, e);
               i.rig.root.scale.setScalar(t);
-            } else i.rig.root.position.y = F.damp(i.rig.root.position.y, N0(i.x, i.z) + 0.18, 8, e);
+            }
             i.deadBodyTimer <= 0 && ((i.rig.root.visible = !1), (i.rig.contactShadow.visible = !1));
           }
           if (i.isApd) {
@@ -142652,18 +142626,7 @@ var Wy = new L(),
       for (; r < -Math.PI;) r += Math.PI * 2;
       if (!(Math.abs(r) > 1.65)) return F.clamp(r, -0.88, 0.88);
     }
-    applyHitZoneFlinch(e, t, n) {
-      let r = Math.sin(F.clamp(n / 0.26, 0, 1) * Math.PI);
-      t === `head`
-        ? ((e.headGroup.rotation.x -= 0.56 * r), (e.torsoPivot.rotation.x -= 0.18 * r))
-        : t === `leftArm`
-          ? ((e.leftArm.rotation.z -= 0.48 * r), (e.torsoPivot.rotation.y += 0.26 * r))
-          : t === `rightArm`
-            ? ((e.rightArm.rotation.z += 0.48 * r), (e.torsoPivot.rotation.y -= 0.26 * r))
-            : t === `leftLeg` || t === `rightLeg`
-              ? ((e.bodyGroup.position.y -= 0.14 * r), (e.torsoPivot.rotation.x += 0.24 * r))
-              : ((e.torsoPivot.rotation.x += 0.36 * r), (e.headGroup.rotation.x -= 0.24 * r));
-    }
+    applyHitZoneFlinch() {}
     fireNpcWeapon(e, t, n, r, i, a) {
       let o = Cd[e.weaponId];
       (e.isApd || this.reportGunfire(e.x, e.z, !1, 62),
@@ -143692,6 +143655,8 @@ var Wy = new L(),
       let o = this.playerPitch > 0.06 && Math.random() < 0.45,
         s = Math.round((e ? (o ? 82 : 52) : o ? 36 : 24) * (this.workoutBuffTimer > 0 ? 1.35 : 1));
       ((i.hp -= s), (i.hitFlashTimer = 0.14), (i.z6no = !1), (i.aggroTimer = 11));
+      z6mHit(i.rig, n, r, 0.9, o ? `head` : `torso`);
+      i.deathFallPitch = -n * Math.sin(i.yaw) - r * Math.cos(i.yaw) > 0 ? -1 : 1;
       for (let t of i.rig.hitFlashMaterials) (t.emissive.setHex(e ? 0xff2222 : 0xffaa66), (t.emissiveIntensity = e ? 0.9 : 0.55));
       let c = Wy.set(i.x, i.y + (o ? 1.55 : 1.15), i.z);
       this.spawnBloodBurst(c, n, r, e ? (o ? 1.9 : 1.4) : o ? 0.85 : 0.55, i.y);
@@ -143875,14 +143840,12 @@ var Wy = new L(),
             sprinting: g > 3.5,
             crouching: !1,
             pitch: 0,
-            mode: i.swingTimer > 0 ? `armed` : `holstered`,
+            mode: `holstered`,
             breatheOffset: r * 1.1,
           }),
-          i.swingTimer > 0)
-        ) {
-          let e = Math.sin((i.swingTimer / 0.24) * Math.PI);
-          ((i.rig.rightArm.rotation.x = 1.45 * e), (i.rig.rightElbow.rotation.x = 0.25));
-        }
+          !0)
+        )
+          z6fight(i.rig, i.swingTimer, r % 2, e);
       }
       this.prisonGuardsAlert = n || this.prisonRegime === `lockdown`;
     }
@@ -143896,13 +143859,12 @@ var Wy = new L(),
           if (r.deadBodyTimer > 0) {
             if (
               ((r.deadBodyTimer = Math.max(0, r.deadBodyTimer - e)),
-              (r.deathTilt = F.damp(r.deathTilt, Math.PI / 2, 10, e)),
-              r.rig.root.rotation.set(r.deathTilt, r.yaw, 0),
+              z6mFall(r.rig, e, r.x, r.y, r.z, r.yaw, r.deathFallPitch ?? 1),
               r.deadBodyTimer < 0.45)
             ) {
               let e = r.deadBodyTimer / 0.45;
-              (r.rig.root.position.set(r.x, r.y + F.lerp(-0.22, 0.15, e), r.z), r.rig.root.scale.setScalar(F.lerp(0.84, 1, e)));
-            } else r.rig.root.position.set(r.x, r.y + 0.15, r.z);
+              ((r.rig.root.position.y -= (1 - e) * 0.34), r.rig.root.scale.setScalar(F.lerp(0.84, 1, e)));
+            }
             r.deadBodyTimer <= 0 && ((r.rig.root.visible = !1), (r.rig.contactShadow.visible = !1));
           }
           if (((r.respawnTimer -= e), r.respawnTimer <= 0)) {
@@ -143976,6 +143938,7 @@ var Wy = new L(),
               : o &&
                 ((o.hp -= e),
                 (o.hitFlashTimer = 0.12),
+                z6mHit(o.rig, o.x - r.x, o.z - r.z, 0.7, `head`),
                 (o.aggroTimer = Math.max(o.aggroTimer, 4)),
                 Zy.set(o.x, o.y + 1.18, o.z),
                 this.spawnBloodBurst(Zy, o.x - r.x, o.z - r.z, r.hasShank ? 1.1 : 0.45, o.y),
@@ -144015,18 +143978,14 @@ var Wy = new L(),
             sprinting: u > 3.5,
             crouching: !1,
             pitch: 0,
-            mode: r.swingTimer > 0 ? `armed` : `holstered`,
+            mode: `holstered`,
             breatheOffset: n * 0.7,
             ...z6pAnim(r),
           }),
           z6pPose(this, r, e),
-          r.swingTimer > 0)
-        ) {
-          let e = Math.sin((r.swingTimer / 0.24) * Math.PI);
-          r.hasShank || !r.swingLeft
-            ? ((r.rig.rightArm.rotation.x = 1.42 * e), (r.rig.rightElbow.rotation.x = 0.25))
-            : ((r.rig.leftArm.rotation.x = 1.42 * e), (r.rig.leftElbow.rotation.x = 0.25));
-        }
+          !0)
+        )
+          z6fight(r.rig, r.swingTimer, r.swingLeft, e, r.hasShank, r.aggroTimer > 0 && (a || o));
       }
     }
     getCurrentZoneInfo() {
